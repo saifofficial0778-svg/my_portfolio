@@ -14,6 +14,14 @@ export async function sendChatMessage(question, onChunk) {
   })
 
   if (!response.ok) {
+    // Rate limit (429) toota hua backend nahi hai — visitor ko bas
+    // thoda wait karna hai. Retry-After header se wait time milta hai.
+    if (response.status === 429) {
+      const retryAfter = Number(response.headers.get('Retry-After'))
+      const error = new Error('CHAT_RATE_LIMITED')
+      error.retryAfterSeconds = Number.isFinite(retryAfter) ? retryAfter : null
+      throw error
+    }
     throw new Error(`Chat request failed with status ${response.status}`)
   }
 
