@@ -3,6 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Preload the hero photo so the browser fetches it immediately,
+         instead of waiting for the JS bundle to discover it. -->
+    <link rel="preload" as="image" href="/src/assets/profile.jpeg" fetchpriority="high" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Mohd Saif — Backend & GenAI developer building Node.js/Express APIs, Redis-backed systems and RAG applications. MCA candidate (2027), open to remote roles across India and on-site roles in Delhi/NCR." />
     <meta property="og:title" content="Mohd Saif · Backend & GenAI Developer" />

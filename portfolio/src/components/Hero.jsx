@@ -133,7 +133,7 @@ export default function Hero() {
           initial={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
           whileHover={shouldReduceMotion ? undefined : { scale: 1.015 }}
-          transition={{ duration: 0.7, ease: 'easeOut', delay: 0.15 }}
+          transition={{ duration: 0.7, ease: 'easeOut', delay: 0 }}
           className="relative mx-auto w-full max-w-[340px] lg:max-w-none"
         >
           <div
@@ -155,6 +155,9 @@ export default function Hero() {
                 className="aspect-[4/5] w-full object-cover"
                 width={480}
                 height={600}
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
               />
             </div>
           </div>
