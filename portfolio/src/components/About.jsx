@@ -1,12 +1,13 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { MapPin, GraduationCap, Sparkles } from 'lucide-react'
+import { MapPin, GraduationCap, Sparkles, Briefcase } from 'lucide-react'
 import Section from './ui/Section'
 import { getFadeUpVariants, getStaggerContainer } from '../lib/motion'
 
 const QUICK_FACTS = [
   { Icon: MapPin, text: 'Bareilly, Uttar Pradesh, India' },
   { Icon: GraduationCap, text: 'MCA · SRMS College · Expected 2027' },
-  { Icon: Sparkles, text: 'Focus: backend engineering & AI/RAG systems' },
+  { Icon: Sparkles, text: 'Focus: backend engineering & GenAI/RAG systems' },
+  { Icon: Briefcase, text: 'Open to remote roles across India & on-site in Delhi/NCR' },
 ]
 
 export default function About() {
@@ -25,22 +26,23 @@ export default function About() {
       >
         <motion.div variants={fadeUp}>
           <p className="eyebrow mb-3">About</p>
-          <h2 className="section-label mb-6">A backend-first developer, building toward AI</h2>
+          <h2 className="section-label mb-6">A backend-first developer, building toward GenAI</h2>
 
           <div className="space-y-4 text-base md:text-lg text-muted max-w-content">
             <p>
-              I'm a full-stack developer with a backend-first mindset, currently pursuing my
-              Master of Computer Applications (MCA) at SRMS College, Bareilly — expected to
-              graduate in 2027. Most of my hands-on experience comes from building two
-              production-style platforms: a multi-tenant School ERP system and SRMS Connect,
-              an alumni-student networking platform, where I worked on REST APIs, JWT/RBAC
-              authentication, and MySQL-driven backend architecture.
+              I'm a backend-first developer, currently pursuing my Master of Computer
+              Applications (MCA) at SRMS College, Bareilly — expected to graduate in 2027.
+              My strongest work is on the server side: a distributed rate limiter built on
+              Redis Lua scripts, a School ERP with transaction-safe fee payments, and
+              SRMS Connect, an alumni-student networking platform where I interned and
+              built JWT/RBAC authentication and MySQL-driven APIs. React is a supporting
+              skill for me — the backend is where I do my best work.
             </p>
             <p>
               Alongside backend work, I've been exploring how large language models and
               Retrieval-Augmented Generation can power practical applications — from an AI
               resume screening tool to a personal RAG system built over my own study notes.
-              I also keep my CS fundamentals sharp: I've solved 100+ DSA problems and stay
+              I also keep my CS fundamentals sharp: I've solved 145+ DSA problems and stay
               grounded in OOP, DBMS, operating systems, and computer networks.
             </p>
           </div>

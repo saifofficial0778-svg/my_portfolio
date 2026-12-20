@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion'
+import { Github } from 'lucide-react'
 import Section from './ui/Section'
 import { experience } from '../data/resume'
 import { getFadeUpVariants, getStaggerContainer } from '../lib/motion'
@@ -63,6 +64,18 @@ export default function Experience() {
                   </li>
                 ))}
               </ul>
+
+              {job.githubUrl && (
+                <a
+                  href={job.githubUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="link-accent inline-flex items-center gap-2 mt-6 text-sm font-medium"
+                >
+                  <Github size={16} aria-hidden="true" />
+                  View on GitHub
+                </a>
+              )}
             </motion.div>
           )
         })}

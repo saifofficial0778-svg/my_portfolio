@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Mohd Saif — Backend & GenAI Developer resume" />
+    <title>Mohd Saif — Resume</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; padding: 32px 16px;
+        font-family: Georgia, 'Times New Roman', serif;
+        color: #1a1a1a; background: #f4f4f5; line-height: 1.45;
+      }
+      .page {
+        max-width: 820px; margin: 0 auto; background: #fff;
+        padding: 44px 52px; box-shadow: 0 8px 32px rgba(0,0,0,.12);
+      }
+      .toolbar { max-width: 820px; margin: 0 auto 16px; text-align: right; }
+      .toolbar button {
+        font: 600 14px system-ui, sans-serif; cursor: pointer;
+        padding: 10px 18px; border: 0; border-radius: 8px;
+        background: #6d28d9; color: #fff;
+      }
+      h1 { margin: 0; font-size: 28px; letter-spacing: .04em; }
+      .role { margin: 4px 0 2px; font-size: 15px; font-weight: bold; }
+      .contact { margin: 0; font-size: 13px; color: #444; }
+      .contact a { color: #444; }
+      h2 {
+        margin: 22px 0 8px; padding-bottom: 4px; font-size: 15px;
+        letter-spacing: .08em; text-transform: uppercase;
+        border-bottom: 1.5px solid #1a1a1a;
+      }
+      h3 { margin: 14px 0 4px; font-size: 15px; }
+      h3 .stack { font-weight: normal; font-size: 13px; color: #444; }
+      p { margin: 6px 0; font-size: 14px; }
+      ul { margin: 4px 0 8px; padding-left: 20px; }
+      li { margin: 3px 0; font-size: 14px; }
+      .row { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+      .date { font-size: 13px; color: #444; white-space: nowrap; }
+      @media print {
+        body { padding: 0; background: #fff; }
+        .page { box-shadow: none; max-width: none; padding: 24px 32px; }
+        .toolbar { display: none; }
+      }
+      @media (max-width: 640px) { .page { padding: 28px 22px; } }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar">
+      <button type="button" onclick="window.print()">Save as PDF</button>
+    </div>
+    <main class="page">
+      <h1>MOHD SAIF</h1>
+      <p class="role">Backend &amp; GenAI Developer | Node.js, Express.js, Redis, MySQL</p>
+      <p class="contact">
+        Bareilly, Uttar Pradesh | +91 9027370778 |
+        <a href="mailto:saifofficial0778@gmail.com">saifofficial0778@gmail.com</a><br />
+        <a href="https://github.com/saifofficial0778-svg">github.com/saifofficial0778-svg</a> |
+        <a href="https://www.linkedin.com/in/mohd-saif-svg/">linkedin.com/in/mohd-saif-svg</a> |
+        <a href="https://leetcode.com/u/MOSAIF1">leetcode.com/u/MOSAIF1</a>
+      </p>
+
+      <h2>Summary</h2>
+      <p>
+        MCA student (expected 2027) with a previous full-stack internship and hands-on
+        experience building backend services and relational database systems with Node.js,
+        Python and MySQL. Solved 145+ data structures and algorithms problems (125 LeetCode,
+        20 GeeksforGeeks). Built a distributed rate limiter using Redis Lua scripts and
+        automated tests, and explored agentic AI and retrieval-augmented generation (RAG).
+        Open to remote roles across India and on-site roles in Delhi/NCR.
+      </p>
+
+      <h2>Technical Skills</h2>
+      <p><strong>Languages:</strong> Python, JavaScript (ES6+), TypeScript, SQL</p>
+      <p><strong>Backend &amp; Systems:</strong> Node.js, Express.js, REST APIs, Socket.IO,
+        Controller-Service-Repository, Redis, Jest, Supertest</p>
+      <p><strong>Databases:</strong> MySQL (relational schema design), MongoDB, Redis, Qdrant</p>
+      <p><strong>AI &amp; Security:</strong> LangChain, LangGraph, Agentic AI, RAG;
+        JWT, RBAC, bcrypt, Zod validation</p>
+      <p><strong>Tools:</strong> Docker, Git, GitHub, Postman</p>
+      <p><strong>Core CS:</strong> Data Structures &amp; Algorithms, OOP, DBMS,
+        Operating Systems, Computer Networks</p>
+
+      <h2>Experience</h2>
+      <div class="row">
+        <h3>Full Stack Developer Intern, SRMS Connect</h3>
+        <span class="date">July 2026</span>
+      </div>
+      <ul>
+        <li>Designed a three-layer relational MySQL schema (Identity, Auth, Application) and
+          structured 30+ REST endpoints in a Controller-Service-Repository architecture.</li>
+        <li>Engineered authentication end to end (signup, login, logout, password reset) with
+          JWT, bcrypt hashing, Zod validation, role-based access control for
+          Student/Alumni/Admin roles, and account lockout against brute-force attempts.</li>
+      </ul>
+
+      <h2>Projects</h2>
+      <h3>Distributed Rate Limiter
+        <span class="stack">— Node.js, Express.js, Redis, Lua, Jest, Supertest |
+        <a href="https://github.com/saifofficial0778-svg/distributed-rate-limiter">GitHub</a></span>
+      </h3>
+      <ul>
+        <li>Implemented five rate-limiting algorithms — Fixed Window Counter, Sliding Window
+          Log, Sliding Window Counter, Token Bucket and Leaky Bucket — behind a common
+          Express.js middleware interface.</li>
+        <li>Used Redis Lua scripts for atomic, concurrency-safe limit checks across Strings,
+          Hashes and Sorted Sets, preventing race conditions under concurrent requests.</li>
+        <li>Returned HTTP 429 responses with standard rate-limit headers; Service + Middleware
+          architecture with a fail-open option when Redis is unavailable.</li>
+        <li>Wrote automated tests with Jest and Supertest, including concurrent-request
+          scenarios verifying that limits are enforced correctly.</li>
+      </ul>
+
+      <h3>School ERP System
+        <span class="stack">— Node.js, Express.js, MySQL, JWT, RBAC, React |
+        <a href="https://github.com/saifofficial0778-svg/school-erp-system">GitHub</a></span>
+      </h3>
+      <ul>
+        <li>Built REST APIs for academic years, classes, students, teachers, attendance and
+          fees, secured with JWT authentication and RBAC across admin, teacher and student
+          roles.</li>
+        <li>Engineered a transaction-safe fee system — fee structure, student fee accounts,
+          installments, payments and receipts — inside MySQL transactions with rollback on
+          failure.</li>
+      </ul>
+
+      <h3>Personal Notes RAG (Semantic Search)
+        <span class="stack">— Python, Qdrant, Sentence-Transformers</span>
+      </h3>
+      <ul>
+        <li>Built a Python pipeline (pypdf + regex cleaning, heading-aware chunking with
+          metadata, BAAI/bge-m3 embeddings in Qdrant) and grounded LLM answers on the top 3
+          retrieved chunks; 5 of 6 test queries returned the correct chunk first.</li>
+      </ul>
+
+      <h2>Open Source</h2>
+      <ul>
+        <li>Merged PR: Mehdi-charfi/api-shadow #11 (Express 4 vs 5 migration example with
+          traffic generator and replay demo).</li>
+      </ul>
+
+      <h2>Education</h2>
+      <div class="row">
+        <p><strong>Master of Computer Applications (MCA)</strong>, SRMS College, Bareilly</p>
+        <span class="date">Expected 2027</span>
+      </div>
+      <div class="row">
+        <p><strong>Bachelor of Science (B.Sc.)</strong>,
+          Mahatma Jyotiba Phule Rohilkhand University</p>
+        <span class="date">2024</span>
+      </div>
+
+      <h2>Certifications</h2>
+      <p>Oracle Certified Foundations Associate, Agentic AI (Oracle University, August 2026)</p>
+    </main>
+  </body>
+</html>

@@ -65,9 +65,10 @@ export default function Contact() {
           <p className="eyebrow mb-3">Contact</p>
           <h2 className="section-label mb-6">Let's talk about software engineering roles</h2>
           <p className="text-base md:text-lg text-muted max-w-content mb-8">
-            I'm actively looking for full-stack and backend engineering opportunities. If you have
-            a role, internship, or project in mind — or just want to talk about REST APIs, MySQL
-            architecture, or RAG systems — I'd love to hear from you.
+            I'm actively looking for backend and GenAI engineering opportunities — remote
+            across India, or on-site in Delhi/NCR. If you have a role, internship, or project
+            in mind — or just want to talk about REST APIs, Redis, MySQL architecture, or RAG
+            systems — I'd love to hear from you.
           </p>
 
           <div className="space-y-3">
