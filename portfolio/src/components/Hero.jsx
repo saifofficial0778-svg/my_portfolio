@@ -49,7 +49,7 @@ export default function Hero() {
             variants={fadeUp}
             className="eyebrow mb-4"
           >
-            Full-Stack Developer · Backend &amp; AI/RAG
+            Backend &amp; GenAI Developer
           </motion.p>
 
           <motion.h1
@@ -60,7 +60,7 @@ export default function Hero() {
             className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold leading-[1.08] max-w-[22ch] sm:max-w-[20ch] lg:max-w-[17ch]"
             style={{ color: 'var(--color-ink)' }}
           >
-            Building secure backend systems{' '}
+            Building reliable backend systems{' '}
             <span
               style={{
                 backgroundImage: 'linear-gradient(135deg, var(--color-violet), var(--color-cyan-soft))',
@@ -69,7 +69,7 @@ export default function Hero() {
                 color: 'transparent',
               }}
             >
-              with a growing focus on AI &amp; RAG
+              with a growing focus on GenAI
             </span>
           </motion.h1>
 
@@ -80,10 +80,9 @@ export default function Hero() {
             variants={fadeUp}
             className="mt-6 text-base md:text-lg text-muted max-w-content"
           >
-            MERN/Full-stack developer and MCA candidate (expected 2027), building scalable
-            REST APIs, JWT/RBAC authentication systems, and MySQL-driven backends — with
-            hands-on experience integrating LLMs and Retrieval-Augmented Generation for
-            AI-powered applications.
+            Backend-first developer and MCA candidate (expected 2027). I build Node.js and
+            Express.js APIs with JWT/RBAC auth, MySQL data models and Redis-backed systems —
+            and I&apos;m growing into GenAI with LangGraph agents and RAG applications.
           </motion.p>
 
           <motion.div
@@ -96,7 +95,10 @@ export default function Hero() {
             <Button as="a" href="#projects" variant="primary">
               View Projects
             </Button>
-            <Button as="a" href="#contact" variant="secondary">
+            <Button as="a" href="/resume.html" target="_blank" rel="noreferrer noopener" variant="secondary">
+              Download Resume
+            </Button>
+            <Button as="a" href="#contact" variant="ghost">
               Contact Me
             </Button>
           </motion.div>

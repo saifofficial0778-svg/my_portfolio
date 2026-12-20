@@ -7,17 +7,17 @@ import { getFadeUpVariants, getStaggerContainer } from '../lib/motion'
 // Groups the resume's skill categories into the display layout requested.
 // The underlying data in resume.js stays untouched — this is presentation only.
 const SKILL_GROUPS = [
-  { title: 'Programming Languages', Icon: Code2, items: skills.Languages },
-  { title: 'Frontend', Icon: Layout, items: skills.Frontend },
   { title: 'Backend', Icon: Server, items: skills.Backend },
+  { title: 'AI / GenAI', Icon: Sparkles, items: skills['AI / Generative AI'] },
   { title: 'Databases', Icon: Database, items: skills.Databases },
   {
     title: 'Authentication & Architecture',
     Icon: ShieldCheck,
     items: [...skills['Authentication & Security'], ...skills.Architecture],
   },
-  { title: 'AI / GenAI', Icon: Sparkles, items: skills['AI / Generative AI'] },
+  { title: 'Programming Languages', Icon: Code2, items: skills.Languages },
   { title: 'Tools & Core CS', Icon: Wrench, items: [...skills.Tools, ...skills['Core CS']] },
+  { title: 'Frontend (supporting)', Icon: Layout, items: skills.Frontend },
 ]
 
 export default function Skills() {
