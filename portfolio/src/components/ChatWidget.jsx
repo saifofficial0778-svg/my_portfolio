@@ -83,14 +83,27 @@ export default function ChatWidget() {
       })
     } catch (err) {
       const notConfigured = err.message === 'CHAT_API_NOT_CONFIGURED'
+      const rateLimited = err.message === 'CHAT_RATE_LIMITED'
+      const waitMinutes = err.retryAfterSeconds
+        ? Math.max(1, Math.ceil(err.retryAfterSeconds / 60))
+        : null
       setMessages((prev) => [
         ...prev.slice(0, -1),
-        {
-          role: 'error',
-          content: notConfigured
-            ? "This chatbot isn't connected to a backend yet — set VITE_CHAT_API_URL in .env."
-            : "Something went wrong reaching the chatbot. Make sure the backend is running and reachable.",
-        },
+        rateLimited
+          ? {
+              // Limit hit hona error nahi hai — normal bubble me
+              // saaf batao ki kitna wait karna hai.
+              role: 'assistant',
+              content: waitMinutes
+                ? `You've asked a lot of questions in a short time. Please wait about ${waitMinutes} minute${waitMinutes === 1 ? '' : 's'} and try again.`
+                : "You've asked a lot of questions in a short time. Please wait a bit and try again.",
+            }
+          : {
+              role: 'error',
+              content: notConfigured
+                ? "This chatbot isn't connected to a backend yet — set VITE_CHAT_API_URL in .env."
+                : "Something went wrong reaching the chatbot. Make sure the backend is running and reachable.",
+            },
       ])
     } finally {
       setIsLoading(false)
