@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useDragControls, useReducedMotion } from 'framer-motion'
 import { Bot, X, Send, Loader2, GripHorizontal } from 'lucide-react'
-import { sendChatMessage } from '../lib/chatApi'
+import { sendChatMessage, wakeChatBackend } from '../lib/chatApi'
 
 const GREETING = {
   role: 'assistant',
@@ -22,6 +22,12 @@ export default function ChatWidget() {
   const inputRef = useRef(null)
   const endRef = useRef(null)
   const constraintsRef = useRef(null)
+
+  // Site khulte hi chatbot server ko jaga do (Render free server
+  // so jata hai) — visitor chat khole, tab tak server taiyaar ho.
+  useEffect(() => {
+    wakeChatBackend()
+  }, [])
 
   // Show the "Ask AI about me" hint once, a beat after the page loads,
   // unless the person has already dismissed it before (remembered per browser).
