@@ -174,24 +174,38 @@ export const projects = [
 export const openSource = [
   {
     repo: 'onkardongare/Smart_Climate_Engine',
-    pr: 'PR #45',
-    url: 'https://github.com/onkardongare/Smart_Climate_Engine/pull/45',
-    description:
-      'Safe-cache fallback: when Redis is down, the API falls back to PostGIS instead of failing, with bounded timeouts so requests never hang.',
-  },
-  {
-    repo: 'onkardongare/Smart_Climate_Engine',
     pr: 'PR #74',
     url: 'https://github.com/onkardongare/Smart_Climate_Engine/pull/74',
     description:
       'Gateway startup and readiness during Redis outages — the service starts degraded-but-ready and recovers on its own when Redis returns, no restart needed (20/20 tests).',
   },
   {
+    repo: 'onkardongare/Smart_Climate_Engine',
+    pr: 'PR #45',
+    url: 'https://github.com/onkardongare/Smart_Climate_Engine/pull/45',
+    description:
+      'Safe-cache fallback: when Redis is down, the API falls back to PostGIS instead of failing, with bounded timeouts so requests never hang.',
+  },
+  {
     repo: 'GustavoBaranda/chatflow-agent',
     pr: 'PR #325',
     url: 'https://github.com/GustavoBaranda/chatflow-agent/pull/325',
     description:
-      'Fixed the Telegram token handling; shipped in release 0.5.2 with credit in the contributors table.',
+      'Clear startup error when the Telegram bot token is missing, instead of a confusing crash; shipped in release 0.5.2 with credit in the contributors table.',
+  },
+  {
+    repo: 'Mehdi-charfi/api-shadow',
+    pr: 'PR #11',
+    url: 'https://github.com/Mehdi-charfi/api-shadow/pull/11',
+    description:
+      'Added an Express 4 vs Express 5 migration example showing what changes between the two versions.',
+  },
+  {
+    repo: 'BinaryBaconLabs/todo-app',
+    pr: 'PR #65',
+    url: 'https://github.com/BinaryBaconLabs/todo-app/pull/65',
+    description:
+      'Fixed repeated whitespace in todo text so entries are stored cleanly.',
   },
 ]
 
