@@ -4,34 +4,38 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Mohd Saif — Backend & GenAI developer building Node.js/Express APIs, Redis-backed systems and RAG applications. MCA candidate (2027), open to remote roles across India and on-site roles in Delhi/NCR." />
+    <meta
+      name="description"
+      content="Mohd Saif — Backend & GenAI developer building Node.js/Express APIs, Redis-backed systems and RAG applications. MCA candidate (2027), open to remote roles across India and on-site roles in Delhi/NCR."
+    />
     <meta property="og:title" content="Mohd Saif · Backend & GenAI Developer" />
-    <meta property="og:description" content="Backend-first developer: REST APIs, JWT/RBAC, MySQL, Redis and GenAI/RAG systems." />
+    <meta
+      property="og:description"
+      content="Backend-first developer: REST APIs, JWT/RBAC, MySQL, Redis and GenAI/RAG systems."
+    />
     <meta property="og:type" content="website" />
     <title>Mohd Saif · Backend & GenAI Developer</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/anton-latin-400.woff2" />
     <link
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="/fonts/dm-sans-latin-wght.woff2"
     />
+    <link rel="preload" as="image" href="/src/assets/saif.webp" />
     <script>
       // Set the theme before React mounts / before first paint, so the page
       // never flashes the wrong theme on load. Mirrors the logic in
       // ThemeContext.jsx — keep the two in sync if that logic changes.
-      (function () {
+      ;(function () {
         try {
           var saved = localStorage.getItem('theme')
-          var theme =
-            saved === 'light' || saved === 'dark'
-              ? saved
-              : window.matchMedia('(prefers-color-scheme: light)').matches
-                ? 'light'
-                : 'dark'
+          var theme = saved === 'dark' ? 'dark' : 'light'
           document.documentElement.setAttribute('data-theme', theme)
         } catch (e) {
           // localStorage/matchMedia can throw in locked-down environments;
-          // fall back to the default dark theme already set in CSS.
+          // fall back to the default light theme already set in CSS.
         }
       })()
     </script>

@@ -1,0 +1,261 @@
+.artboard {
+  container-type: inline-size;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4%;
+  font-family: 'DM Sans', sans-serif;
+  text-align: left;
+  line-height: 1;
+  color: var(--fg);
+}
+.cover,
+.detail-plate {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
+  padding: 6cqw;
+  background: var(--bg);
+  border-radius: 2.45cqw;
+  border: 1px solid #8882;
+}
+.cover {
+  background-image: radial-gradient(ellipse 53% 82% at 85% 65%, var(--tint), transparent);
+}
+.art-top,
+.art-foot,
+.detail-plate > div {
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+  font:
+    500 1.8cqw/1.3 Plex,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.art-top svg {
+  width: 4.3cqw;
+  height: 4.3cqw;
+}
+.art-foot i {
+  width: 0.65cqw;
+  height: 0.65cqw;
+  background: currentColor;
+  border-radius: 50%;
+}
+.cover > strong {
+  font-size: 10.6cqw;
+  font-weight: 780;
+  letter-spacing: -0.075em;
+  line-height: 0.93;
+  z-index: 1;
+}
+.cover > strong span {
+  display: block;
+}
+.cover > .radar,
+.cover > .meter,
+.papers {
+  position: absolute;
+  top: 50%;
+  right: 1%;
+  transform: translateY(-50%);
+  width: 51%;
+  height: auto;
+}
+.radar .sweep {
+  animation: spin 5s linear infinite;
+}
+.cover > .meter {
+  width: 45%;
+  right: 4%;
+}
+.needle {
+  transform-origin: 150px 150px;
+  animation: dial 4s ease-in-out infinite;
+}
+@keyframes dial {
+  0%,
+  100% {
+    transform: rotate(-83deg);
+  }
+  30%,
+  85% {
+    transform: rotate(8deg);
+  }
+  50% {
+    transform: rotate(-20deg);
+  }
+}
+.phone {
+  position: absolute;
+  top: 7%;
+  right: 12%;
+  height: 97%;
+  aspect-ratio: 0.535;
+  border-radius: 5cqw;
+  border: 1.1cqw solid #121411;
+  background: #f9f4e9;
+  color: #064d41;
+  transform: rotate(11deg);
+  padding: 5cqw 2cqw;
+  box-shadow: 1.3cqw 2.8cqw 4cqw #022e25aa;
+}
+.notch {
+  position: absolute;
+  top: 1.3cqw;
+  left: 35%;
+  width: 30%;
+  height: 1.4cqw;
+  background: #141510;
+  border-radius: 1cqw;
+}
+.phone svg {
+  width: 3cqw;
+  height: 3cqw;
+  margin-bottom: 1.5cqw;
+}
+.phone strong {
+  font-size: 3cqw;
+  letter-spacing: -0.05em;
+}
+.book {
+  margin: 2.5cqw auto;
+  width: 90%;
+  height: 62%;
+  background: #114e40;
+  color: var(--fg);
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  flex-direction: column;
+  font:
+    italic 3cqw/1.1 Georgia,
+    serif;
+  text-align: center;
+  border: 0.5cqw double var(--fg);
+  box-shadow: 0.6cqw 0.7cqw 1cqw #26373555;
+}
+.book i {
+  font: 500 2cqw Plex;
+}
+.phone small {
+  display: block;
+  font-size: 1.7cqw;
+  text-align: center;
+}
+.papers {
+  right: 11%;
+  width: 29%;
+  height: 68%;
+  transform: translateY(-50%) rotate(8deg);
+  color: #302a20;
+}
+.sheet {
+  position: absolute;
+  inset: 0;
+  padding: 3cqw;
+  background: #fffdf4;
+  box-shadow: 0 0.5cqw 2cqw #0002;
+  border-radius: 1.8cqw;
+}
+.sheet:nth-child(1) {
+  transform: rotate(-25deg);
+  background: var(--tint);
+}
+.sheet:nth-child(2) {
+  transform: rotate(-13deg);
+  background: var(--fg);
+}
+.sheet strong {
+  display: block;
+  font-size: 3.2cqw;
+  letter-spacing: -0.06em;
+  margin: 3cqw 0;
+}
+.sheet i {
+  display: block;
+  height: 1.1cqw;
+  width: 95%;
+  border-radius: 1cqw;
+  background: #dfdbd3;
+  margin: 1.6cqw 0;
+}
+.sheet i:nth-of-type(2n) {
+  width: 70%;
+}
+.sheet span {
+  position: absolute;
+  bottom: -3cqw;
+  right: -3cqw;
+  display: grid;
+  place-items: center;
+  background: #fa6b3c;
+  color: #241810;
+  border-radius: 100%;
+  width: 14cqw;
+  aspect-ratio: 1;
+  font-size: 8cqw;
+}
+.sheet svg {
+  width: 6cqw;
+  height: 6cqw;
+}
+.detail-plate {
+  border-radius: 5cqw;
+  padding: 7cqw;
+}
+.detail-plate.inverse {
+  background: var(--fg);
+  color: var(--bg);
+}
+.detail-plate > div {
+  font-size: 3.35cqw;
+  gap: 2.5cqw;
+}
+.detail-plate svg {
+  width: 5.5cqw;
+  height: 5.5cqw;
+}
+.detail-plate strong {
+  font-size: 9.4cqw;
+  font-weight: 700;
+  letter-spacing: -0.055em;
+}
+.detail-plate .microbars {
+  height: 36%;
+  gap: 1.1cqw;
+  align-items: flex-end;
+}
+.microbars i {
+  flex: 1;
+  background: currentColor;
+  border-radius: 2cqw;
+}
+.detail-plate .micro-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2.2cqw;
+  text-transform: none;
+  font-size: 4.2cqw;
+}
+.micro-stack span {
+  padding: 2cqw 3cqw;
+  border: 0.35cqw solid;
+  border-radius: 4cqw;
+  white-space: nowrap;
+}
+.detail-plate .symbol {
+  width: 37%;
+  height: 70%;
+  margin-inline: auto;
+}
+.micro-rule {
+  height: 2.4cqw;
+  background: repeating-linear-gradient(120deg, currentColor 0 1cqw, transparent 1cqw 2cqw);
+}

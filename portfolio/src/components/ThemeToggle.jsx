@@ -12,8 +12,7 @@ export default function ThemeToggle() {
       type="button"
       onClick={toggleTheme}
       aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-      className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg border transition-colors duration-200"
-      style={{ borderColor: 'var(--color-border)' }}
+      className="theme-toggle"
     >
       <AnimatePresence initial={false} mode="wait">
         <motion.span
@@ -25,9 +24,9 @@ export default function ThemeToggle() {
           className="flex items-center justify-center"
         >
           {isDark ? (
-            <Sun size={16} strokeWidth={2} aria-hidden="true" style={{ color: 'var(--color-ink-muted)' }} />
+            <Sun size={20} strokeWidth={2} aria-hidden="true" />
           ) : (
-            <Moon size={16} strokeWidth={2} aria-hidden="true" style={{ color: 'var(--color-ink-muted)' }} />
+            <Moon size={20} strokeWidth={2} aria-hidden="true" />
           )}
         </motion.span>
       </AnimatePresence>

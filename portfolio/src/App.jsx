@@ -1,5 +1,7 @@
+import { useLayoutEffect } from 'react'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
+import OpenSource from './components/OpenSource'
 import About from './components/About'
 import Skills from './components/Skills'
 import Experience from './components/Experience'
@@ -10,20 +12,28 @@ import Footer from './components/Footer'
 import ChatWidget from './components/ChatWidget'
 
 export default function App() {
+  useLayoutEffect(() => {
+    const anchor = document.getElementById(window.location.hash.slice(1))
+    anchor?.scrollIntoView({ behavior: 'instant' })
+  }, [])
   return (
-    <div className="min-h-screen flex flex-col">
+    <>
+      <a className="skip-link" href="#projects">
+        Skip to projects
+      </a>
       <Navbar />
-      <main className="flex-1">
+      <main>
         <Hero />
+        <Projects />
+        <OpenSource />
         <About />
         <Skills />
         <Experience />
-        <Projects />
         <Education />
         <Contact />
       </main>
       <Footer />
       <ChatWidget />
-    </div>
+    </>
   )
 }

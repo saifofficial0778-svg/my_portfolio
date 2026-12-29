@@ -18,7 +18,7 @@ export const profile = {
     leetcode: 'https://leetcode.com/u/MOSAIF1',
   },
   summary:
-    'Backend-first developer and MCA candidate (expected 2027) with a previous full-stack internship and hands-on experience building backend services and relational database systems with Node.js, Python and MySQL. Built a distributed rate limiter using Redis Lua scripts and automated tests, and explored agentic AI and retrieval-augmented generation (RAG). Solved 145+ DSA problems (125 LeetCode, 20 GeeksforGeeks), with a strong foundation in OOP, DBMS, operating systems and computer networks. Open to remote roles across India and on-site roles in Delhi/NCR.',
+    'Backend-first developer and MCA candidate (expected 2027) with a previous full-stack internship and hands-on experience building backend services and relational database systems with Node.js, Python and MySQL. Built a distributed rate limiter using Redis Lua scripts and automated tests, and explored agentic AI and retrieval-augmented generation (RAG). Solved 141 LeetCode problems and 20 GeeksforGeeks problems, with a strong foundation in OOP, DBMS, operating systems and computer networks. Open to remote roles across India and on-site roles in Delhi/NCR.',
 }
 
 export const skills = {
@@ -44,7 +44,7 @@ export const skills = {
   ],
   Tools: ['Docker', 'Git', 'GitHub', 'Postman', 'Cloudinary', 'MySQL Workbench'],
   'Core CS': [
-    'Data Structures & Algorithms (145+ solved)',
+    'Data Structures & Algorithms (141 LeetCode problems)',
     'OOP',
     'DBMS',
     'Operating Systems',
@@ -224,6 +224,6 @@ export const education = [
 
 export const achievements = [
   'Oracle Certified Foundations Associate — Agentic AI (Oracle University, Aug 2026).',
-  'Solved 145+ Data Structures & Algorithms problems (125 LeetCode, 20 GeeksforGeeks) and earned the 50+ Day LeetCode Badge (2026).',
-  'Merged open-source PR: Mehdi-charfi/api-shadow #11 — Express 4 vs 5 migration example with traffic generator and replay demo.',
+  'Solved 141 problems on LeetCode and 20 on GeeksforGeeks. Earned the 50+ Day LeetCode Badge in 2026.',
+  'My Express 4 to 5 migration example was merged into api-shadow in PR #11. It includes a traffic generator and a replay demo.',
 ]

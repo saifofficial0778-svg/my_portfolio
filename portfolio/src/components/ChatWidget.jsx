@@ -1,287 +1,287 @@
-import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useDragControls, useReducedMotion } from 'framer-motion'
-import { Bot, X, Send, Loader2, GripHorizontal } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  AnimatePresence,
+  motion,
+  useDragControls,
+  useMotionValue,
+  useReducedMotion,
+} from 'framer-motion'
+import { ArrowUp, ArrowUpRight, GripHorizontal, X } from 'lucide-react'
 import { sendChatMessage, wakeChatBackend } from '../lib/chatApi'
+import { suggestQuestions } from '../lib/chatSuggestions'
+import Teddy from './Teddy'
+import Mark from './Mark'
 
-const GREETING = {
-  role: 'assistant',
-  content: "Hi! Ask me anything about Mohd Saif's projects, skills, or experience.",
-}
-
-const HINT_DISMISSED_KEY = 'chatWidgetHintDismissed'
+const greeting =
+  'Hello! I’m Sheikhu, Saif’s AI assistant. What would you like to know about his work?'
+const starters = ['Show me Saif’s projects', 'What’s his tech stack?', 'Tell me about his internship']
 
 export default function ChatWidget() {
-  const [isOpen, setIsOpen] = useState(false)
-  const [messages, setMessages] = useState([GREETING])
+  const [open, setOpen] = useState(false)
+  const [waving, setWaving] = useState(false)
+  const [messages, setMessages] = useState([{ role: 'assistant', content: greeting }])
   const [input, setInput] = useState('')
-  const [isLoading, setIsLoading] = useState(false)
-  const [showHint, setShowHint] = useState(false)
-  const shouldReduceMotion = useReducedMotion()
-  const dragControls = useDragControls()
+  const [busy, setBusy] = useState(false)
+  const [talking, setTalking] = useState(false)
+  const [paused, setPaused] = useState(false)
+  const reduced = useReducedMotion()
+  const quiet = reduced || paused
+  const drag = useDragControls()
+  const dragX = useMotionValue(0),
+    dragY = useMotionValue(0)
+  const field = useRef(null),
+    history = useRef(null),
+    bounds = useRef(null),
+    trigger = useRef(null)
+  const focusTimer = useRef(),
+    waveTimer = useRef(),
+    speechTimer = useRef(),
+    follow = useRef(true)
+  const pose = useRef({ waveUntil: 0, talkUntil: 0, walking: false, facing: 1 })
+  const questions = useMemo(() => {
+    if (busy) return []
+    return messages.length === 1 ? starters : suggestQuestions(messages)
+  }, [messages, busy])
+  const waiting = busy && !messages.at(-1).content
 
-  const inputRef = useRef(null)
-  const endRef = useRef(null)
-  const constraintsRef = useRef(null)
-
-  // Site khulte hi chatbot server ko jaga do (Render free server
-  // so jata hai) — visitor chat khole, tab tak server taiyaar ho.
   useEffect(() => {
     wakeChatBackend()
-  }, [])
-
-  // Show the "Ask AI about me" hint once, a beat after the page loads,
-  // unless the person has already dismissed it before (remembered per browser).
-  useEffect(() => {
-    const dismissed = localStorage.getItem(HINT_DISMISSED_KEY)
-    if (dismissed) return
-    const timer = setTimeout(() => setShowHint(true), 1200)
-    return () => clearTimeout(timer)
-  }, [])
-
-  const dismissHint = () => {
-    setShowHint(false)
-    localStorage.setItem(HINT_DISMISSED_KEY, 'true')
-  }
-
-  const openChat = () => {
-    setIsOpen(true)
-    dismissHint()
-  }
-
-  // Scroll to the latest message whenever the list changes.
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: shouldReduceMotion ? 'auto' : 'smooth' })
-  }, [messages, isLoading, shouldReduceMotion])
-
-  // Focus the input when the panel opens; close on Escape.
-  useEffect(() => {
-    if (!isOpen) return
-    inputRef.current?.focus()
-
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') setIsOpen(false)
+    return () => {
+      clearTimeout(waveTimer.current)
+      clearTimeout(speechTimer.current)
+      clearTimeout(focusTimer.current)
     }
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen])
+  }, [])
+  useEffect(() => {
+    Object.assign(pose.current, { reduce: quiet, open, typing: input.length > 0, waiting })
+  }, [quiet, open, input, waiting])
 
-  const handleSubmit = async (e) => {
+  function speak(ms) {
+    pose.current.talkUntil = performance.now() + ms
+    setTalking(true)
+    clearTimeout(speechTimer.current)
+    speechTimer.current = setTimeout(() => setTalking(false), ms)
+  }
+  function sayHello() {
+    if (waving) return
+    setWaving(true)
+    pose.current.waveUntil = performance.now() + 1550
+    speak(750)
+    waveTimer.current = setTimeout(
+      () => {
+        setWaving(false)
+        if (!open) {
+          setOpen(true)
+          focusTimer.current = setTimeout(() => field.current?.focus({ preventScroll: true }), 380)
+          if (messages.length === 1) speak(2400)
+        }
+      },
+      quiet ? 0 : 650,
+    )
+  }
+  function close() {
+    clearTimeout(waveTimer.current)
+    clearTimeout(focusTimer.current)
+    setWaving(false)
+    setOpen(false)
+    dragX.set(0)
+    dragY.set(0)
+    trigger.current?.focus({ preventScroll: true })
+  }
+  useEffect(() => {
+    if (!open && !waving) return
+    const key = (e) => {
+      if (e.key === 'Escape' && !document.querySelector('dialog[open]')) close()
+    }
+    const fit = () => {
+      dragX.set(0)
+      dragY.set(0)
+    }
+    document.addEventListener('keydown', key)
+    window.addEventListener('resize', fit)
+    return () => {
+      document.removeEventListener('keydown', key)
+      window.removeEventListener('resize', fit)
+    }
+  }, [open, waving])
+  useEffect(() => {
+    const log = history.current
+    if (log && follow.current) log.scrollTop = log.scrollHeight
+  }, [messages, open, busy])
+  useEffect(() => {
+    if (!field.current) return
+    field.current.style.height = 'auto'
+    field.current.style.height = field.current.scrollHeight + 'px'
+  }, [input, open])
+
+  async function send(e) {
     e.preventDefault()
-    const text = input.trim()
-    if (!text || isLoading) return
-
-    setMessages((prev) => [...prev, { role: 'user', content: text }])
+    const question = input.trim()
+    if (!question || busy) return
+    follow.current = true
     setInput('')
-    setIsLoading(true)
-
-    setMessages((prev) => [...prev, { role: 'assistant', content: '' }])
-
+    setBusy(true)
+    setMessages((prev) => [
+      ...prev,
+      { role: 'user', content: question },
+      { role: 'assistant', content: '' },
+    ])
     try {
-      await sendChatMessage(text, (chunk) => {
-        setMessages((prev) => {
-          const updated = [...prev]
-          updated[updated.length - 1] = {
-            role: 'assistant',
-            content: updated[updated.length - 1].content + chunk,
-          }
-          return updated
-        })
+      await sendChatMessage(question, (chunk) => {
+        if (!chunk) return
+        speak(Math.min(3600, Math.max(540, chunk.length * 48)))
+        setMessages((prev) => [
+          ...prev.slice(0, -1),
+          { role: 'assistant', content: prev.at(-1).content + chunk },
+        ])
       })
+      setMessages((prev) =>
+        prev.at(-1).content
+          ? prev
+          : [
+              ...prev.slice(0, -1),
+              { role: 'error', content: 'I missed that one. Could you try again?' },
+            ],
+      )
     } catch (err) {
-      const notConfigured = err.message === 'CHAT_API_NOT_CONFIGURED'
-      const rateLimited = err.message === 'CHAT_RATE_LIMITED'
-      const waitMinutes = err.retryAfterSeconds
-        ? Math.max(1, Math.ceil(err.retryAfterSeconds / 60))
-        : null
-      setMessages((prev) => [
-        ...prev.slice(0, -1),
-        rateLimited
-          ? {
-              // Limit hit hona error nahi hai — normal bubble me
-              // saaf batao ki kitna wait karna hai.
-              role: 'assistant',
-              content: waitMinutes
-                ? `You've asked a lot of questions in a short time. Please wait about ${waitMinutes} minute${waitMinutes === 1 ? '' : 's'} and try again.`
-                : "You've asked a lot of questions in a short time. Please wait a bit and try again.",
-            }
-          : {
-              role: 'error',
-              content: notConfigured
-                ? "This chatbot isn't connected to a backend yet — set VITE_CHAT_API_URL in .env."
-                : "Something went wrong reaching the chatbot. Make sure the backend is running and reachable.",
-            },
-      ])
+      const limited = err.message === 'CHAT_RATE_LIMITED'
+      const minutes = err.retryAfterSeconds ? Math.max(1, Math.ceil(err.retryAfterSeconds / 60)) : 0
+      const wait = minutes ? `about ${minutes} minute${minutes === 1 ? '' : 's'}` : 'a bit'
+      const content = limited
+        ? `You’ve asked a lot of questions in a short time. Please wait ${wait} and try again.`
+        : 'I can’t reach the chat service right now. Please try again in a moment.'
+      setMessages((prev) => [...prev.slice(0, -1), { role: 'error', content }])
     } finally {
-      setIsLoading(false)
+      setBusy(false)
     }
   }
 
   return (
     <>
-      {/* Invisible full-viewport boundary so the panel can be dragged
-          anywhere on screen but never off it. */}
-      <div ref={constraintsRef} aria-hidden="true" className="fixed inset-0 z-40 pointer-events-none" />
-
-      {/* Floating action button + "Ask AI about me" hint */}
-      <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3">
+      <div className="sheikhu-bounds" aria-hidden="true" ref={bounds} />
+      <motion.div
+        className={'sheikhu-dock' + (open ? ' opened' : '')}
+        style={{ x: dragX, y: dragY }}
+        drag={open}
+        dragListener={false}
+        dragControls={drag}
+        dragMomentum={false}
+        dragElastic={0.035}
+        dragConstraints={bounds}
+      >
+        <Teddy
+          trigger={trigger}
+          open={open}
+          greeting={waving}
+          onOpen={sayHello}
+          reduce={quiet}
+          pose={pose}
+          talking={talking}
+        />
         <AnimatePresence>
-          {showHint && !isOpen && (
-            <motion.div
-              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, x: 10, scale: 0.95 }}
-              animate={{ opacity: 1, x: 0, scale: 1 }}
-              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, x: 10, scale: 0.95 }}
-              transition={{ duration: 0.25, ease: 'easeOut' }}
-              className="flex items-center gap-2 rounded-full border pl-4 pr-2 py-2 text-sm shadow-lg"
-              style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)' }}
+          {open && (
+            <motion.aside
+              id="chat-panel"
+              role="dialog"
+              aria-label="Chat with Sheikhu"
+              initial={quiet ? false : { opacity: 0, scale: 0.58, y: 50, rotate: 4 }}
+              animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
+              exit={{
+                opacity: 0,
+                scale: quiet ? 1 : 0.87,
+                y: quiet ? 0 : 22,
+                transition: { duration: 0.2 },
+              }}
+              transition={{ type: 'spring', stiffness: 265, damping: 23 }}
             >
-              <button
-                onClick={openChat}
-                className="font-medium whitespace-nowrap"
-                style={{ color: 'var(--color-ink)' }}
-              >
-                Ask AI about me
-              </button>
-              <button
-                onClick={dismissHint}
-                aria-label="Dismiss"
-                className="flex h-5 w-5 items-center justify-center rounded-full transition-colors duration-200"
-                style={{ color: 'var(--color-ink-faint)' }}
-              >
-                <X size={12} />
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <button
-          onClick={() => (isOpen ? setIsOpen(false) : openChat())}
-          aria-label={isOpen ? 'Close AI chatbot' : 'Open AI chatbot — ask about me'}
-          aria-expanded={isOpen}
-          aria-controls="chat-panel"
-          title="Ask AI about me"
-          className="flex h-14 w-14 items-center justify-center rounded-full text-white shadow-glow transition-transform duration-200 hover:scale-105"
-          style={{ background: 'linear-gradient(135deg, var(--color-violet), var(--color-cyan-soft))' }}
-        >
-          {isOpen ? <X size={22} /> : <Bot size={24} />}
-        </button>
-      </div>
-
-      {/* Chat panel — draggable by its header */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            id="chat-panel"
-            role="dialog"
-            aria-modal="false"
-            aria-label="AI chatbot — ask about Mohd Saif"
-            drag
-            dragListener={false}
-            dragControls={dragControls}
-            dragMomentum={false}
-            dragElastic={0.05}
-            dragConstraints={constraintsRef}
-            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.97 }}
-            animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.97 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
-            className="fixed bottom-24 right-6 z-50 flex h-[70vh] max-h-[560px] w-[92vw] max-w-sm flex-col overflow-hidden rounded-2xl border shadow-2xl"
-            style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)' }}
-          >
-            {/* Header — drag handle */}
-            <div
-              className="flex items-center justify-between gap-3 border-b px-4 py-3.5"
-              style={{ borderColor: 'var(--color-border-soft)' }}
-            >
-              <div
-                onPointerDown={(e) => dragControls.start(e)}
-                className="flex items-center gap-2.5 cursor-grab active:cursor-grabbing touch-none select-none"
-                title="Drag to move"
-              >
-                <GripHorizontal size={14} style={{ color: 'var(--color-ink-faint)' }} />
-                <span
-                  className="flex h-8 w-8 items-center justify-center rounded-full"
-                  style={{ background: 'linear-gradient(135deg, var(--color-violet), var(--color-cyan-soft))' }}
-                >
-                  <Bot size={16} className="text-white" />
-                </span>
-                <div>
-                  <p className="font-display text-sm font-semibold" style={{ color: 'var(--color-ink)' }}>
-                    AI Assistant
-                  </p>
-                  <p className="text-xs text-muted">Ask about my work</p>
+              <div className="sheikhu-banner">
+                <div className="chat-grip" title="Drag to move" onPointerDown={(e) => drag.start(e)}>
+                  <GripHorizontal size={18} />
+                  <strong>
+                    Sheikhu
+                    <Mark />
+                  </strong>
+                  <span>Saif’s AI assistant</span>
                 </div>
+                <button onClick={close} aria-label="Close chat">
+                  <X size={20} />
+                </button>
               </div>
-              <button
-                onClick={() => setIsOpen(false)}
-                aria-label="Close chat"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors duration-200"
-                style={{ color: 'var(--color-ink-muted)' }}
+              <div
+                className="sheikhu-log"
+                ref={history}
+                role="log"
+                aria-live="polite"
+                onScroll={(e) => {
+                  const el = e.currentTarget
+                  follow.current = el.scrollHeight - el.scrollTop - el.clientHeight < 64
+                }}
               >
-                <X size={16} />
-              </button>
-            </div>
-
-            {/* Messages */}
-            <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
-              {messages.map((m, i) => {
-                const isLastEmptyAssistant =
-                  m.role === 'assistant' && m.content === '' && i === messages.length - 1
-
-                return (
-                  <div
-                    key={i}
-                    className={
-                      m.role === 'user'
-                        ? 'chat-bubble-user'
-                        : m.role === 'error'
-                          ? 'chat-bubble-error'
-                          : 'chat-bubble-bot'
-                    }
-                  >
-                    {isLastEmptyAssistant ? (
-                      <span className="flex items-center gap-2">
-                        <Loader2 size={14} className="animate-spin" />
-                        <span>Thinking…</span>
+                {messages.map(({ content, role }, i) => (
+                  <div className={'bubble ' + role} key={i}>
+                    {content || (
+                      <span className="dots" aria-label="Sheikhu is thinking">
+                        <i />
+                        <i />
+                        <i />
                       </span>
-                    ) : (
-                      m.content
                     )}
                   </div>
-                )
-              })}
-              <div ref={endRef} />
-            </div>
-
-            {/* Input */}
-            <form onSubmit={handleSubmit} className="flex items-end gap-2 border-t p-3" style={{ borderColor: 'var(--color-border-soft)' }}>
-              <textarea
-                ref={inputRef}
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault()
-                    handleSubmit(e)
-                  }
-                }}
-                placeholder="Type a message…"
-                rows={1}
-                className="chat-input"
-                aria-label="Message"
-              />
-              <button
-                type="submit"
-                disabled={!input.trim() || isLoading}
-                aria-label="Send message"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white transition-opacity duration-200 disabled:opacity-40"
-                style={{ background: 'linear-gradient(135deg, var(--color-violet), var(--color-cyan-soft))' }}
-              >
-                <Send size={16} />
-              </button>
-            </form>
-          </motion.div>
-        )}
-      </AnimatePresence>
+                ))}
+                {questions.length > 0 && (
+                  <motion.div
+                    key={messages.length}
+                    className="suggestions"
+                    role="group"
+                    aria-label={messages.length === 1 ? 'Conversation starters' : 'Related questions'}
+                    initial={quiet ? false : { opacity: 0, y: 7 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.25, ease: 'easeOut' }}
+                  >
+                    {questions.map((text) => (
+                      <button
+                        type="button"
+                        key={text}
+                        onClick={() => {
+                          setInput(text)
+                          field.current?.focus({ preventScroll: true })
+                        }}
+                      >
+                        {text}
+                        <ArrowUpRight size={15} />
+                      </button>
+                    ))}
+                  </motion.div>
+                )}
+              </div>
+              <form onSubmit={send}>
+                <div className="composer">
+                  <textarea
+                    ref={field}
+                    maxLength={500}
+                    rows="1"
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    placeholder="Ask about Saif…"
+                    aria-label="Message Sheikhu"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) send(e)
+                    }}
+                  />
+                  <button disabled={!input.trim() || busy} aria-label="Send message">
+                    <ArrowUp size={20} />
+                  </button>
+                </div>
+                {!reduced && (
+                  <button type="button" className="pause-sheikhu" onClick={() => setPaused(!paused)}>
+                    {paused ? 'Resume Sheikhu’s movement' : 'Pause Sheikhu’s movement'}
+                  </button>
+                )}
+              </form>
+            </motion.aside>
+          )}
+        </AnimatePresence>
+      </motion.div>
     </>
   )
 }

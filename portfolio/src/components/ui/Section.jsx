@@ -7,7 +7,7 @@ import Container from './Container'
  */
 export default function Section({ id, children, className = '' }) {
   return (
-    <section id={id} className={`py-20 md:py-28 ${className}`}>
+    <section id={id} className={`chapter ${className}`}>
       <Container>{children}</Container>
     </section>
   )

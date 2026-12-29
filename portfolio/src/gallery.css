@@ -1,0 +1,454 @@
+@import './art.css';
+
+#projects {
+  position: relative;
+  height: calc(100svh - var(--nav) + var(--steps) * 64svh);
+}
+.pin {
+  --card: min(49vw, 74svh, 982px);
+  --radius: calc(var(--card) * 1.235);
+  --pull: 0%;
+  --scale: 1;
+  --tilt: -2deg;
+  --spin: 0deg;
+  position: sticky;
+  top: var(--nav);
+  height: calc(100svh - var(--nav));
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  isolation: isolate;
+}
+.wheel-head,
+.wheel-controls,
+.wheel-info,
+.step-dots,
+.all-link,
+.step-dots a {
+  display: flex;
+  align-items: center;
+}
+.wheel-head {
+  justify-content: space-between;
+  padding-block: clamp(18px, 3.8svh, 56px) clamp(12px, 2.5svh, 38px);
+}
+.wheel-head h2,
+.project-dialog h2 {
+  font-weight: 830;
+  font-size: clamp(35px, 4.1vw, 74px);
+  letter-spacing: -0.068em;
+  line-height: 1.02;
+}
+.wheel-head h2 span {
+  font: 600 0.58em Caveat;
+  color: var(--accent);
+  vertical-align: top;
+  letter-spacing: -0.045em;
+}
+.wheel-controls {
+  gap: 10px;
+}
+.all-link {
+  gap: 8px;
+  margin-right: 22px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.all-link:hover,
+.step-dots a:hover {
+  color: var(--accent);
+}
+.round svg {
+  width: 43%;
+}
+.round:disabled {
+  cursor: default;
+  opacity: 0.34;
+}
+.theatre {
+  position: relative;
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  mask-image: linear-gradient(transparent, #000 6%, #000 94%, transparent);
+}
+.camera {
+  position: absolute;
+  inset: 0;
+  perspective: calc(var(--radius) * 3.6);
+  transform: scale(var(--scale));
+}
+.helix,
+.facet {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: calc(var(--card) * 0.594);
+  width: var(--card);
+}
+.helix {
+  transform-style: preserve-3d;
+  transform: translate(-50%, -50%) translateZ(calc(-1 * var(--radius))) rotateX(var(--tilt))
+    translateY(var(--pull)) rotateY(var(--spin));
+  will-change: transform;
+}
+.facet {
+  backface-visibility: hidden;
+  cursor: pointer;
+  transform: translate(-50%, calc(-50% + var(--lift))) rotateY(var(--angle)) translateZ(var(--radius));
+}
+.facet.flank {
+  width: 37%;
+}
+.facet:hover > .artboard {
+  filter: brightness(1.06);
+}
+.wheel-info {
+  min-height: clamp(167px, 21svh, 225px);
+  border-top: 1px solid var(--line);
+  gap: 4.5vw;
+  padding: 14px 2vw 70px 0;
+  justify-content: space-between;
+}
+.step-dots {
+  flex-wrap: wrap;
+  width: 210px;
+}
+.step-dots button {
+  font: 500 13px Plex;
+  color: var(--muted);
+  padding-block: 7px;
+  border-bottom: 2px solid var(--line);
+  width: 16.66%;
+}
+.step-dots button:is([aria-current], :hover) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.step-dots a {
+  font-size: 13px;
+  gap: 5px;
+  padding: 10px 0 0 8px;
+  color: var(--muted);
+}
+.caption {
+  flex: 1;
+  animation: copy-in 0.34s ease-out;
+}
+.caption .mono,
+.project-copy .mono {
+  color: var(--accent);
+}
+.caption h3 {
+  font-size: clamp(22px, 2.1vw, 42px);
+  font-weight: 780;
+  line-height: 1.16;
+  letter-spacing: -0.045em;
+  margin: 4px 0 7px;
+}
+.caption p {
+  color: var(--muted);
+  font-size: clamp(14px, 1.05vw, 20px);
+}
+#projects.reduced {
+  height: auto;
+}
+.reduced .pin {
+  height: auto;
+  position: relative;
+  top: auto;
+}
+.reduced .theatre {
+  height: calc(var(--card) * 0.69);
+}
+.reduced .helix {
+  transform: translate(-50%, -50%);
+}
+.reduced .facet {
+  transform: translate(calc(-50% + (var(--stop) - var(--active)) * 105%), -50%);
+}
+.reduced .step-dots a {
+  display: none;
+}
+.project-dialog {
+  position: fixed;
+  margin: auto;
+  border-radius: 24px;
+  background: var(--panel);
+  color: var(--ink);
+  width: min(710px, 93vw);
+  max-height: 88dvh;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.project-dialog[open] {
+  animation: enter-sheet 0.33s cubic-bezier(0.2, 0.93, 0.24, 1);
+}
+@keyframes enter-sheet {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.96);
+  }
+}
+.project-dialog::backdrop {
+  background: #12100faa;
+  backdrop-filter: blur(6px);
+}
+.dialog-nav,
+.project-actions,
+.project-index button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.dialog-nav {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: 10px 5%;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.modal-art {
+  margin: 4% 5% 0;
+  aspect-ratio: 1.68;
+}
+.project-copy,
+.project-index {
+  padding: 5%;
+}
+.project-dialog h2 {
+  font-size: clamp(31px, 3.25vw, 49px);
+  margin: 12px 0 20px;
+}
+.project-copy p {
+  color: var(--muted);
+}
+.pipeline,
+.pipeline span,
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.tags {
+  margin: 23px 0;
+}
+.tags span,
+.pipeline {
+  border: 1px solid var(--line);
+  padding: 6px 12px;
+  border-radius: 30px;
+  font-size: 13px;
+}
+.pipeline {
+  padding: 14px;
+  border-radius: 14px;
+  color: var(--accent);
+  margin: 12px 0;
+}
+.project-actions {
+  margin-top: 26px;
+  flex-wrap: wrap;
+}
+.project-index button {
+  width: 100%;
+  justify-content: start;
+  text-align: left;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  font-size: clamp(15px, 1.4vw, 21px);
+  letter-spacing: -0.04em;
+  font-weight: 750;
+  line-height: 1.2;
+}
+.project-index button:hover {
+  color: var(--accent);
+}
+.project-index button > svg {
+  margin-left: auto;
+  flex: none;
+}
+.project-index small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: 0;
+  font-weight: 500;
+  margin-top: 6px;
+}
+.thumbnail {
+  width: 18%;
+  aspect-ratio: 1.68;
+  flex: none;
+}
+@media (max-width: 920px) {
+  .pin {
+    --card: min(61vw, 68svh);
+  }
+  .step-dots {
+    width: 160px;
+  }
+  .wheel-info {
+    gap: 20px;
+    padding-right: 65px;
+  }
+}
+@media (max-width: 700px) {
+  .pin {
+    --card: min(79vw, 65svh);
+  }
+  .wheel-head {
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 23px 0 12px;
+  }
+  .wheel-head h2 {
+    font-size: clamp(29px, 8vw, 42px);
+  }
+  .wheel-controls {
+    gap: 6px;
+  }
+  .all-link {
+    font-size: 0;
+    margin: 0;
+    gap: 0;
+    width: 32px;
+    justify-content: center;
+  }
+  .all-link svg {
+    width: 21px;
+    height: 21px;
+  }
+  .round {
+    width: 35px;
+  }
+  .wheel-info {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 12px 0 62px;
+    gap: 14px;
+    align-content: start;
+    min-height: 270px;
+  }
+  .caption {
+    grid-area: 1/1/2/3;
+    min-height: 104px;
+  }
+  .caption h3 {
+    font-size: 23px;
+  }
+  .caption p {
+    font-size: 13px;
+  }
+  .step-dots {
+    width: 156px;
+  }
+  .wheel-info > .action {
+    margin-bottom: 28px;
+    font-size: 13px;
+    padding-inline: 15px;
+  }
+  .theatre {
+    mask-image: linear-gradient(transparent, #000 17%, #000 83%, transparent);
+  }
+  .project-actions .action {
+    padding-inline: 16px;
+  }
+  .project-index button {
+    gap: 10px;
+  }
+}
+@media (max-height: 580px) {
+  .pin {
+    --card: min(48vw, 64svh);
+  }
+  .wheel-head {
+    padding: 5px 0;
+  }
+  .wheel-head h2 {
+    font-size: 24px;
+  }
+  .wheel-info {
+    min-height: 0;
+    padding: 8px 68px 12px 0;
+    display: flex;
+  }
+  .caption h3 {
+    font-size: 17px;
+  }
+  .caption {
+    min-height: 0;
+  }
+  .caption p,
+  .step-dots,
+  .caption span {
+    display: none;
+  }
+  .wheel-info > .action {
+    margin-bottom: 0;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 700px) {
+  .wheel-head h2 {
+    font-size: 6.6vw;
+  }
+  .wheel-head {
+    gap: 4px;
+  }
+  .wheel-controls {
+    gap: 4px;
+  }
+  .wheel-controls .round {
+    width: clamp(32px, 8vw, 40px);
+  }
+  .wheel-head h2 span {
+    display: none;
+  }
+  .all-link {
+    width: 28px;
+  }
+  .caption {
+    min-height: unset;
+  }
+  .wheel-info {
+    padding-bottom: 65px;
+    min-height: 240px;
+    gap: 12px;
+  }
+  .step-dots {
+    width: min(42vw, 180px);
+  }
+  .wheel-info > .action {
+    padding-inline: 12px;
+  }
+  .theatre {
+    mask-image: linear-gradient(transparent, #000 8%, #000 92%, transparent);
+  }
+}
+@media (max-width: 700px) and (max-height: 630px) {
+  .wheel-info {
+    min-height: 0;
+    padding-block: 8px 36px;
+  }
+  .wheel-head {
+    padding-block: 6px;
+  }
+  .caption p {
+    display: none;
+  }
+}
+
+#projects.outside .theatre {
+  visibility: hidden;
+}
+#projects.outside .artboard * {
+  animation-play-state: paused;
+}
+#projects.outside .helix {
+  will-change: auto;
+}

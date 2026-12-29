@@ -1,165 +1,184 @@
-import { motion, useReducedMotion } from 'framer-motion'
-import { Github, Linkedin } from 'lucide-react'
-import Section from './ui/Section'
-import Button from './ui/Button'
-import LeetCodeIcon from './icons/LeetCodeIcon'
-import { profile } from '../data/resume'
-import profileImg from '../assets/profile.jpeg'
+import Resume from './Resume'
+import { useRef, useState } from 'react'
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { ArrowDown, Pause, Play } from 'lucide-react'
+import Socials from './Socials'
+import Mark from './Mark'
+import portrait from '../assets/saif.webp'
+import photo from '../assets/portrait.webp'
 
-const SOCIAL_LINKS = [
-  { label: 'GitHub', href: profile.links.github, Icon: Github },
-  { label: 'LinkedIn', href: profile.links.linkedin, Icon: Linkedin },
-  { label: 'LeetCode', href: profile.links.leetcode, Icon: LeetCodeIcon },
-].filter((link) => Boolean(link.href))
+const tools = [
+  'Node.js',
+  'Express.js',
+  'Python',
+  'Redis',
+  'MySQL',
+  'LangGraph',
+  'Docker',
+  'TypeScript',
+  'Qdrant',
+]
+
+function Tape() {
+  const [paused, pause] = useState(false)
+  return (
+    <div className={'tape' + (paused ? ' paused' : '')}>
+      <div className="tape-track" aria-hidden="true">
+        {[0, 1, 2].map((i) => (
+          <div key={i}>
+            {tools.map((tool) => (
+              <span key={tool}>
+                <Mark />
+                {tool}
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
+      <button
+        type="button"
+        aria-label={paused ? 'Play skills ticker' : 'Pause skills ticker'}
+        onClick={() => pause(!paused)}
+      >
+        {paused ? <Play size={14} /> : <Pause size={14} />}
+      </button>
+    </div>
+  )
+}
+
+function Portrait() {
+  const [real, setReal] = useState(false)
+  const reduce = useReducedMotion()
+  function track(e) {
+    if (reduce || e.pointerType === 'touch') return
+    const box = e.currentTarget.getBoundingClientRect()
+    e.currentTarget.style.setProperty('--px', ((e.clientX - box.left) / box.width) * 100 + '%')
+    e.currentTarget.style.setProperty('--py', ((e.clientY - box.top) / box.height) * 100 + '%')
+  }
+  return (
+    <div className={'portrait' + (real ? ' real' : '')}>
+      <button
+        type="button"
+        onPointerMove={track}
+        onClick={() => setReal(!real)}
+        aria-label={real ? 'Show the illustration of Mohd Saif' : 'Reveal the photo of Mohd Saif'}
+        aria-pressed={real}
+      >
+        <span className="art-pair">
+          <span className="portrait-art">
+            <img
+              src={portrait}
+              width="1353"
+              height="1162"
+              alt="Mohd Saif in a charcoal hoodie with orange headphones working at his laptop"
+              fetchpriority="high"
+            />
+            <Mark className="laptop-logo" />
+          </span>
+          <span className="portrait-photo">
+            <img src={photo} width="1254" height="1254" alt="" />
+          </span>
+        </span>
+      </button>
+      <span className="sketch-note" aria-hidden="true">
+        <svg
+          viewBox="0 0 112 61"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3.1"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M106 44C81 64 45 52 52 25C57 6 76 15 64 30C49 48 25 36 6 15M6 15L12 35M6 15L29 14" />
+        </svg>
+        <em>{real ? 'Back to art!' : 'Click to flip!'}</em>
+      </span>
+    </div>
+  )
+}
 
 export default function Hero() {
-  const shouldReduceMotion = useReducedMotion()
-
-  const fadeUp = {
-    hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 16 },
-    visible: (delay = 0) => ({
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.6, delay, ease: 'easeOut' },
-    }),
-  }
-
+  const home = useRef(null)
+  const reduced = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: home, offset: ['start start', 'end start'] })
+  const rise = useTransform(scrollYProgress, [0, 1], ['0%', '-40%'])
+  const spread = useTransform(scrollYProgress, [0, 1], [1, 1.2])
   return (
-    <Section id="home" className="relative overflow-hidden min-h-[88vh] flex items-center">
-      {/* Ambient background glow — decorative only, ignored by screen readers.
-          Kept faint since the page already carries a subtle global tint. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div
-          className="absolute -top-32 left-1/4 h-[420px] w-[420px] rounded-full blur-[120px] opacity-20"
-          style={{ backgroundColor: 'var(--color-violet)' }}
-        />
-        <div
-          className="absolute top-1/3 right-0 h-[360px] w-[360px] rounded-full blur-[120px] opacity-[0.12]"
-          style={{ backgroundColor: 'var(--color-cyan)' }}
-        />
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-14 lg:gap-10 items-center w-full">
-        {/* Text column */}
-        <div>
-          <motion.p
-            custom={0}
-            initial="hidden"
-            animate="visible"
-            variants={fadeUp}
-            className="eyebrow mb-4"
-          >
-            Backend &amp; GenAI Developer
-          </motion.p>
-
-          <motion.h1
-            custom={0.08}
-            initial="hidden"
-            animate="visible"
-            variants={fadeUp}
-            className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold leading-[1.08] max-w-[22ch] sm:max-w-[20ch] lg:max-w-[17ch]"
-            style={{ color: 'var(--color-ink)' }}
-          >
-            Building reliable backend systems{' '}
-            <span
-              style={{
-                backgroundImage: 'linear-gradient(135deg, var(--color-violet), var(--color-cyan-soft))',
-                WebkitBackgroundClip: 'text',
-                backgroundClip: 'text',
-                color: 'transparent',
-              }}
-            >
-              with a growing focus on GenAI
-            </span>
-          </motion.h1>
-
-          <motion.p
-            custom={0.16}
-            initial="hidden"
-            animate="visible"
-            variants={fadeUp}
-            className="mt-6 text-base md:text-lg text-muted max-w-content"
-          >
-            Backend-first developer and MCA candidate (expected 2027). I build Node.js and
-            Express.js APIs with JWT/RBAC auth, MySQL data models and Redis-backed systems —
-            and I&apos;m growing into GenAI with LangGraph agents and RAG applications.
-          </motion.p>
-
-          <motion.div
-            custom={0.24}
-            initial="hidden"
-            animate="visible"
-            variants={fadeUp}
-            className="mt-9 flex flex-wrap items-center gap-4"
-          >
-            <Button as="a" href="#projects" variant="primary">
-              View Projects
-            </Button>
-            <Button as="a" href="/resume.html" target="_blank" rel="noreferrer noopener" variant="secondary">
-              Download Resume
-            </Button>
-            <Button as="a" href="#contact" variant="ghost">
-              Contact Me
-            </Button>
-          </motion.div>
-
-          {SOCIAL_LINKS.length > 0 && (
-            <motion.div
-              custom={0.32}
-              initial="hidden"
-              animate="visible"
-              variants={fadeUp}
-              className="mt-8 flex items-center gap-3"
-            >
-              {SOCIAL_LINKS.map(({ label, href, Icon }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  aria-label={label}
-                  title={label}
-                  className="icon-link"
-                >
-                  <Icon size={18} strokeWidth={2} aria-hidden="true" />
-                </a>
-              ))}
-            </motion.div>
-          )}
-        </div>
-
-        {/* Photo column */}
-        <motion.div
-          initial={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          whileHover={shouldReduceMotion ? undefined : { scale: 1.015 }}
-          transition={{ duration: 0.7, ease: 'easeOut', delay: 0.15 }}
-          className="relative mx-auto w-full max-w-[340px] lg:max-w-none"
-        >
-          <div
-            aria-hidden="true"
-            className="absolute -inset-3 rounded-[2rem] opacity-40 blur-lg -z-10"
-            style={{ background: 'linear-gradient(135deg, var(--color-violet), var(--color-cyan))' }}
+    <section id="home" ref={home}>
+      <div className="shell poster">
+        <motion.h1 style={reduced ? undefined : { y: rise, scale: spread }}>
+          <span className="sr-only">Mohd Saif</span>
+          <svg viewBox="0 0 1200 255" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="silver-type" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#fffef9" />
+                <stop offset="100%" stopColor="#a9a9a6" />
+              </linearGradient>
+            </defs>
+            <text x="-9" y="249" textLength="634" lengthAdjust="spacingAndGlyphs">
+              MOHD
+            </text>
+            <text x="663" y="249" textLength="545" lengthAdjust="spacingAndGlyphs">
+              SAIF
+            </text>
+          </svg>
+        </motion.h1>
+        <svg className="star-sketch" viewBox="0 0 110 112" aria-hidden="true">
+          <path
+            d="M61 7Q59 49 103 55Q64 58 49 105Q50 64 6 56Q48 52 61 7Z"
+            stroke="#151515"
+            strokeWidth="5"
+            strokeLinejoin="round"
+            fill="#ff933f"
           />
-          <div
-            className="relative rounded-[1.75rem] p-[3px]"
-            style={{ background: 'linear-gradient(135deg, var(--color-violet), var(--color-cyan-soft))' }}
-          >
-            <div
-              className="overflow-hidden rounded-[1.6rem]"
-              style={{ backgroundColor: 'var(--color-surface)' }}
-            >
-              <img
-                src={profileImg}
-                alt="Portrait of Mohd Saif"
-                className="aspect-[4/5] w-full object-cover"
-                width={480}
-                height={600}
-              />
-            </div>
+        </svg>
+        <svg
+          className="rays"
+          viewBox="0 0 78 68"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="7"
+          strokeLinecap="round"
+          aria-hidden="true"
+        >
+          <path d="M6 52l23 5M17 17l24 22M53 5l7 22" />
+        </svg>
+        <Portrait />
+        <div className="intro">
+          <div className="status mono">
+            <i />
+            Available for work
           </div>
-        </motion.div>
+          <h2>
+            Backend &amp;
+            <br />
+            <span>
+              GenAI
+              <svg viewBox="0 0 148 19" fill="none" aria-hidden="true">
+                <path
+                  d="M3 14Q67 -2 143 6Q67 7 30 16"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>{' '}
+            Developer
+          </h2>
+          <div className="hero-actions">
+            <a href="#projects" className="action">
+              View projects <ArrowDown />
+            </a>
+            <Resume>Résumé</Resume>
+          </div>
+        </div>
+        <div className="intro-aside">
+          <p>I build APIs, distributed systems and AI tools with Node.js, Redis and Python.</p>
+          <Socials />
+        </div>
       </div>
-    </Section>
+      <Tape />
+    </section>
   )
 }

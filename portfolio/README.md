@@ -1,94 +1,19 @@
 # Mohd Saif — Portfolio
 
-Personal portfolio of Mohd Saif, Backend & GenAI developer.
-React + Vite + Tailwind CSS + Framer Motion + Lucide React.
+React, Vite, Tailwind CSS, Framer Motion and Three.js.
 
-Positioning: backend and GenAI first (Node.js, Express.js, Redis, MySQL,
-JWT/RBAC, RAG). React is a basic, supporting skill.
+## Local development
 
-## Run locally
+Run `npm ci` and `npm run dev`. For a production preview use `npm run build` followed by `npm run preview`.
 
-```bash
-npm install
-npm run dev
-```
+## Updating the site
 
-Then open the local URL Vite prints (usually http://localhost:5173).
+- Edit the public profile, projects, skills, work history and contributions in `src/data/resume.js`. The gallery and toolkit use local illustrations in `src/components/ProjectArt.jsx` and `src/components/Skills.jsx`.
+- The hero switches between `src/assets/saif.webp` and `src/assets/portrait.webp`. About uses the original photograph.
+- The résumé picker in `src/components/Resume.jsx` opens and downloads three PDFs in `public/`. Replace `Mohd_Saif_Resume.pdf` for the combined edition. The other files are `Mohd_Saif_AI_Resume.pdf` and `Mohd_Saif_Backend_Resume.pdf`. The old `/resume.html` path redirects to the combined edition.
+- The chat UI is in `ChatWidget.jsx`, `Teddy.jsx` and `src/lib/teddy.js`. The existing chat client uses `VITE_CHAT_API_URL` at build time. The separately hosted agent and its knowledge base are independent of these PDFs.
+- Fonts and their licenses are in `public/fonts/`. The theme preference is stored locally.
 
-## Build for production
+## Interaction checks
 
-```bash
-npm run build
-npm run preview
-```
-
-## Chatbot
-
-The chat widget talks to a separate backend service — this repo only sends
-the visitor's question and streams the reply. The backend URL comes from the
-`VITE_CHAT_API_URL` environment variable (see `.env`). The chatbot's resume
-knowledge lives with that backend, so when the resume changes, update it
-there as well as in `src/data/resume.js` and `public/resume.html`.
-
-## Project structure
-
-```
-public/
-  favicon.svg
-  resume.html            # printable resume (Download Resume button, save as PDF)
-src/
-  assets/
-    profile.jpeg         # photo used in the hero
-  components/
-    ui/
-      Button.jsx         # primary / secondary / ghost variants
-      Container.jsx      # max-width shell wrapper
-      Section.jsx        # section spacing + id anchor
-    icons/
-      LeetCodeIcon.jsx   # custom icon (not in lucide-react)
-    Navbar.jsx           # smooth-scroll nav, mobile menu, scroll-spy
-    Hero.jsx             # headline, photo, CTAs, social links
-    About.jsx            # intro copy + quick-facts card
-    Skills.jsx           # categorized skill cards (backend & GenAI first)
-    Experience.jsx       # SRMS Connect internship card
-    Projects.jsx         # project grid (renders ProjectCard)
-    ProjectCard.jsx      # expandable card, optional pipeline diagram
-    Education.jsx        # education + certifications/achievements
-    Contact.jsx          # contact links + mailto-backed form
-    Footer.jsx
-    ChatWidget.jsx       # AI chatbot UI (backend is a separate service)
-    ThemeToggle.jsx
-  context/
-    ThemeContext.jsx     # light/dark toggle, persisted in localStorage
-  data/
-    resume.js            # structured resume content (source of truth)
-  lib/
-    chatApi.js           # streaming client for the chatbot backend
-    motion.js            # shared stagger/fade-up animation variants
-  index.css              # design tokens + reusable classes
-  App.jsx
-  main.jsx
-```
-
-## Sections
-
-- Navbar (Home, About, Skills, Experience, Projects, Education, Contact)
-- Hero (Backend & GenAI headline, photo, View Projects / Download Resume /
-  Contact Me, social links)
-- About (backend-first intro + quick facts)
-- Skills (backend & GenAI first, frontend last as a supporting skill)
-- Experience (SRMS Connect internship, with GitHub link)
-- Projects (Distributed Rate Limiter, School ERP, Personal Notes RAG,
-  AI Resume Parser — GitHub buttons appear where a public repo exists)
-- Education (MCA, B.Sc.) and certifications/achievements
-  (Oracle Agentic AI, 145+ DSA, merged open-source PR)
-- Contact (direct links + a form that honestly opens the visitor's email
-  app; nothing is submitted to a server)
-- AI chatbot widget (separate backend, see above)
-
-## Updating content
-
-Edit `src/data/resume.js` — it is the single source of truth for profile,
-skills, experience, projects, education and achievements. Keep
-`public/resume.html` and the chatbot backend's resume knowledge in sync.
-Do not add metrics, deployments or features that are not real.
+Use the project arrows or scroll the gallery, open a project, and switch to the list. Check the contribution links, the toolkit pages, the résumé links and both color themes at desktop and phone widths. With reduced motion enabled, verify the same content remains accessible.

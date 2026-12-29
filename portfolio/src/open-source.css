@@ -1,0 +1,102 @@
+.git-intro {
+  position: sticky;
+  top: calc(var(--nav) + 42px);
+  align-self: start;
+}
+.branch-map {
+  margin-top: clamp(28px, 3.5vw, 70px);
+  font: 500 13px Plex;
+}
+.branch-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 13px;
+  color: var(--muted);
+}
+.branch-caption span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink);
+}
+.branch-map > svg {
+  width: 100%;
+  margin-top: 19px;
+  overflow: visible;
+}
+.branch-map a {
+  outline-offset: 1px;
+  cursor: pointer;
+}
+.pulls {
+  position: relative;
+}
+.pulls a {
+  position: relative;
+  isolation: isolate;
+}
+.pulls a:before {
+  content: '';
+  z-index: -1;
+  position: absolute;
+  inset: 3px -14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  opacity: 0;
+  transform: scaleX(0.93);
+  transform-origin: left;
+  transition:
+    opacity 0.25s,
+    transform 0.35s;
+}
+.pulls a:first-child:before {
+  top: -15px;
+}
+.pulls a[data-highlight='true']:before {
+  opacity: 1;
+  transform: none;
+}
+.pulls a[data-highlight='true'] h3 {
+  color: var(--accent);
+}
+.pr-icon {
+  position: relative;
+  width: 25px;
+  height: 30px;
+  flex: none;
+}
+.pulls .pr-icon svg {
+  position: absolute;
+  inset: 0;
+  transition:
+    transform 0.35s,
+    opacity 0.3s;
+  color: var(--accent);
+}
+.pr-icon svg:first-child,
+.pulls a[data-highlight='true'] .pr-icon svg:last-child {
+  opacity: 0;
+  transform: translateY(-6px) rotate(22deg);
+}
+.pulls a[data-highlight='true'] .pr-icon svg:first-child {
+  opacity: 1;
+  transform: none;
+}
+@media (max-width: 820px) {
+  .git-intro {
+    position: static;
+  }
+  .branch-map {
+    max-width: 450px;
+  }
+  .pulls a:before {
+    inset-inline: -6px;
+  }
+}
+@media (max-height: 580px) {
+  .git-intro {
+    position: static;
+  }
+}
