@@ -171,6 +171,30 @@ export const projects = [
   },
 ]
 
+export const openSource = [
+  {
+    repo: 'onkardongare/Smart_Climate_Engine',
+    pr: 'PR #45',
+    url: 'https://github.com/onkardongare/Smart_Climate_Engine/pull/45',
+    description:
+      'Safe-cache fallback: when Redis is down, the API falls back to PostGIS instead of failing, with bounded timeouts so requests never hang.',
+  },
+  {
+    repo: 'onkardongare/Smart_Climate_Engine',
+    pr: 'PR #74',
+    url: 'https://github.com/onkardongare/Smart_Climate_Engine/pull/74',
+    description:
+      'Gateway startup and readiness during Redis outages — the service starts degraded-but-ready and recovers on its own when Redis returns, no restart needed (20/20 tests).',
+  },
+  {
+    repo: 'GustavoBaranda/chatflow-agent',
+    pr: 'PR #325',
+    url: 'https://github.com/GustavoBaranda/chatflow-agent/pull/325',
+    description:
+      'Fixed the Telegram token handling; shipped in release 0.5.2 with credit in the contributors table.',
+  },
+]
+
 export const education = [
   {
     degree: 'Master of Computer Applications (MCA)',
