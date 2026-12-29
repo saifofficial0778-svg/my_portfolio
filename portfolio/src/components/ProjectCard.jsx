@@ -6,7 +6,7 @@ import { getFadeUpVariants } from '../lib/motion'
 const PREVIEW_COUNT = 2
 
 export default function ProjectCard({ project }) {
-  const { title, tagline, stack, points, pipeline, githubUrl, liveUrl } = project
+  const { title, context, tagline, stack, points, pipeline, githubUrl, liveUrl } = project
   const [expanded, setExpanded] = useState(false)
   const shouldReduceMotion = useReducedMotion()
   const fadeUp = getFadeUpVariants(shouldReduceMotion)
@@ -26,6 +26,14 @@ export default function ProjectCard({ project }) {
       transition={{ type: 'spring', stiffness: 320, damping: 26 }}
       className="surface-card p-6 md:p-7 flex flex-col h-full transition-colors duration-200 hover:border-[var(--color-violet-soft)]"
     >
+      {context && (
+        <p
+          className="mb-2 text-[0.7rem] font-semibold uppercase tracking-[0.14em]"
+          style={{ color: 'var(--color-violet-soft)' }}
+        >
+          {context}
+        </p>
+      )}
       <h3 className="font-display text-lg md:text-xl font-semibold" style={{ color: 'var(--color-ink)' }}>
         {title}
       </h3>

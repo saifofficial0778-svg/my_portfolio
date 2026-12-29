@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import Section from './ui/Section'
 import ProjectCard from './ProjectCard'
-import { projects } from '../data/resume'
+import { projects, openSource } from '../data/resume'
 import { getFadeUpVariants, getStaggerContainer } from '../lib/motion'
 
 export default function Projects() {
@@ -26,6 +26,32 @@ export default function Projects() {
           {projects.map((project) => (
             <ProjectCard key={project.title} project={project} />
           ))}
+        </motion.div>
+
+        <motion.div variants={fadeUp} className="mt-14">
+          <p className="eyebrow mb-3">Open Source</p>
+          <h3 className="section-label">Contributions merged upstream</h3>
+          <p className="mt-3 max-w-content text-sm md:text-[0.95rem] text-muted">
+            {openSource.length} merged pull requests across{' '}
+            {new Set(openSource.map((item) => item.repo)).size} repositories — reviewed and
+            merged by the maintainers.
+          </p>
+          <ul className="mt-6 space-y-4">
+            {openSource.map((item) => (
+              <li key={item.url} className="surface-card p-5 md:p-6">
+                <a
+                  href={item.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-display text-base md:text-lg font-semibold hover:underline"
+                  style={{ color: 'var(--color-ink)' }}
+                >
+                  {item.repo} · {item.pr}
+                </a>
+                <p className="mt-2 text-sm text-muted">{item.description}</p>
+              </li>
+            ))}
+          </ul>
         </motion.div>
       </motion.div>
     </Section>

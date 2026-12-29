@@ -70,23 +70,57 @@ export const experience = [
 
 export const projects = [
   {
-    title: 'Distributed Rate Limiter',
+    title: 'Agentic SOC Triage Console',
+    context: 'Flagship Project',
     tagline:
-      'A Redis-backed rate-limiting service for Express APIs — five algorithms, atomic Lua checks, and a fail-open option so traffic keeps flowing if Redis goes down.',
+      'An installable security console for small offices — it reads Windows and Linux logs, catches attack patterns with detection rules, and a local AI agent investigates each alert with evidence before an analyst decides.',
+    stack: ['Node.js', 'Express.js', 'LangGraph', 'SQLite', 'React.js', 'Ollama (Qwen 2.5 7B)'],
+    points: [
+      'Ingests and parses Windows and Linux logs into SQLite, then runs three Sigma-style detection rules — brute-force login (5 failures in a 5-minute sliding window), admin-group addition, and encoded/suspicious PowerShell commands.',
+      'A LangGraph agent investigates every alert using read-only tools and returns a verdict (true positive, false positive, or uncertain) with a confidence score and the exact evidence log lines behind it.',
+      'The agent runs on a local Qwen 2.5 7B model, so no log data ever leaves the machine — important when the logs belong to a client office.',
+      'Analysts review each case in a React console and can accept or override the agent, with every decision recorded in an audit history.',
+      'Validated on 20,000 synthetic events with 3 labelled planted incidents, backed by 94 automated tests.',
+    ],
+    githubUrl: 'https://github.com/saifofficial0778-svg/soc-triage-console',
+    liveUrl: null,
+  },
+  {
+    title: 'Saqafi Academy',
+    context: 'Client Project · Android App',
+    tagline:
+      'A digital library Android app built for a client — an Islamic scholar whose students read his books in the app, with courses organised class-wise and subject-wise.',
+    stack: ['React Native', 'Expo', 'Node.js', 'Express.js', 'Supabase', 'PostgreSQL', 'JWT'],
+    points: [
+      'Built end to end for the client: Google sign-in with the backend verifying the token and issuing its own JWT, and admin/reader roles enforced in the backend so readers can never reach admin actions.',
+      'Books are stored privately and served through short-lived signed links, so the PDFs cannot be downloaded or shared outside the app; screenshots are blocked for readers.',
+      'In-app PDF reader with pinch zoom, landscape reading, page memory, favourites and continue-reading, supporting Urdu, Arabic, English and Hindi books.',
+      'The client manages everything himself from the app — uploading, editing and deleting books, and organising classes, subjects and courses for his students.',
+      'Backend deployed on Render with Supabase (PostgreSQL + private storage); the app is built with Expo for Android.',
+    ],
+    githubUrl: null,
+    liveUrl: null,
+  },
+  {
+    title: 'Distributed Rate Limiter',
+    context: 'Backend · Distributed Systems',
+    tagline:
+      'A Redis-backed rate-limiting service for Express APIs — five algorithms, atomic Lua checks, and configurable fail-open/fail-closed behaviour if Redis goes down.',
     stack: ['Node.js', 'Express.js', 'Redis', 'Lua', 'Jest', 'Supertest'],
     points: [
       'Implemented five rate-limiting algorithms — Fixed Window Counter, Sliding Window Log, Sliding Window Counter, Token Bucket and Leaky Bucket — behind one common Express middleware interface.',
       'Used Redis Lua scripts for atomic, concurrency-safe limit checks across Strings, Hashes and Sorted Sets, so concurrent requests cannot race past the limit.',
       'Returns HTTP 429 with standard rate-limit headers, structured as Service + Middleware so the limiting logic stays separate from HTTP handling.',
-      'Added a fail-open option: if Redis is unavailable the API keeps serving requests instead of crashing, with automated Jest/Supertest tests including concurrent-request scenarios.',
+      'Configurable fail-open/fail-closed behaviour when Redis is unavailable — keep serving traffic or block it, per API — covered by 25 automated tests (Jest/Supertest) including concurrent-request scenarios.',
     ],
     githubUrl: 'https://github.com/saifofficial0778-svg/distributed-rate-limiter',
     liveUrl: null,
   },
   {
     title: 'School ERP System',
+    context: 'Mini Project',
     tagline:
-      'A school management platform with role-scoped access and a transaction-safe fee system — fee accounts, installments, payments and receipts in MySQL.',
+      'A school management platform built as my mini project, with role-scoped access and a transaction-safe fee system — fee accounts, installments, payments and receipts in MySQL.',
     stack: ['Node.js', 'Express.js', 'MySQL', 'JWT', 'RBAC', 'React', 'Tailwind CSS'],
     points: [
       'Built REST APIs covering academic years, classes, students, teachers, attendance and fees, each secured with JWT authentication.',
@@ -98,8 +132,9 @@ export const projects = [
   },
   {
     title: 'Personal Notes RAG',
+    context: 'Agentic AI Learning',
     tagline:
-      'A retrieval-augmented generation system built over my own Hinglish study notes, so answers come straight from what I studied instead of scrolling long AI-chat exports.',
+      'A retrieval-augmented generation system built while learning agentic AI, over my own Hinglish study notes — so answers come straight from what I studied instead of scrolling long AI-chat exports.',
     stack: ['Python', 'Qdrant', 'Sentence-Transformers', 'Groq LLM API'],
     // Actual pipeline, as implemented — used to render the flow diagram on this card.
     pipeline: [
@@ -122,8 +157,9 @@ export const projects = [
   },
   {
     title: 'AI Resume Parser & Screening Tool',
+    context: 'Agentic AI Learning',
     tagline:
-      'Turns unstructured resumes and job descriptions into structured, schema-validated data, then ranks candidates by fit instead of manual screening.',
+      'Built while learning agentic AI — turns unstructured resumes and job descriptions into structured, schema-validated data, then ranks candidates by fit instead of manual screening.',
     stack: ['Python', 'Groq LLM API', 'Pydantic'],
     points: [
       'Built an AI-powered resume parsing and screening tool that extracts structured data from unstructured resumes (PDF/DOCX) and job descriptions using a Groq-hosted LLM with Pydantic schemas for structured output.',
@@ -132,6 +168,44 @@ export const projects = [
     ],
     githubUrl: null,
     liveUrl: null,
+  },
+]
+
+export const openSource = [
+  {
+    repo: 'onkardongare/Smart_Climate_Engine',
+    pr: 'PR #74',
+    url: 'https://github.com/onkardongare/Smart_Climate_Engine/pull/74',
+    description:
+      'Gateway startup and readiness during Redis outages — the service starts degraded-but-ready and recovers on its own when Redis returns, no restart needed (20/20 tests).',
+  },
+  {
+    repo: 'onkardongare/Smart_Climate_Engine',
+    pr: 'PR #45',
+    url: 'https://github.com/onkardongare/Smart_Climate_Engine/pull/45',
+    description:
+      'Safe-cache fallback: when Redis is down, the API falls back to PostGIS instead of failing, with bounded timeouts so requests never hang.',
+  },
+  {
+    repo: 'GustavoBaranda/chatflow-agent',
+    pr: 'PR #325',
+    url: 'https://github.com/GustavoBaranda/chatflow-agent/pull/325',
+    description:
+      'Clear startup error when the Telegram bot token is missing, instead of a confusing crash; shipped in release 0.5.2 with credit in the contributors table.',
+  },
+  {
+    repo: 'Mehdi-charfi/api-shadow',
+    pr: 'PR #11',
+    url: 'https://github.com/Mehdi-charfi/api-shadow/pull/11',
+    description:
+      'Added an Express 4 vs Express 5 migration example showing what changes between the two versions.',
+  },
+  {
+    repo: 'BinaryBaconLabs/todo-app',
+    pr: 'PR #65',
+    url: 'https://github.com/BinaryBaconLabs/todo-app/pull/65',
+    description:
+      'Fixed repeated whitespace in todo text so entries are stored cleanly.',
   },
 ]
 
