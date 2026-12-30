@@ -1,4 +1,4 @@
-// Follow-ups are complete questions because /chat receives only the latest turn.
+// Keep follow-ups self-contained even when the previous topic ages out of context.
 // Only the English question is shown. Hindi and Hinglish aliases prevent
 // suggesting a question the visitor already asked in another language.
 const projectTopics = [

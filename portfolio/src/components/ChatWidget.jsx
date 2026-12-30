@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   AnimatePresence,
   motion,
@@ -6,23 +6,21 @@ import {
   useMotionValue,
   useReducedMotion,
 } from 'framer-motion'
-import { ArrowUp, ArrowUpRight, GripHorizontal, X } from 'lucide-react'
-import { sendChatMessage, wakeChatBackend } from '../lib/chatApi'
+import { ArrowUp, ArrowUpRight, GripHorizontal, Pause, Play, Trash2, X } from 'lucide-react'
+import { wakeChatBackend } from '../lib/chatApi'
+import useSheikhuChat from '../lib/useSheikhuChat'
 import { suggestQuestions } from '../lib/chatSuggestions'
 import ChatReply from './ChatReply'
 import Teddy from './Teddy'
 import Mark from './Mark'
 
-const greeting =
-  'Hello! I’m Sheikhu, Saif’s AI assistant. What would you like to know about his work?'
 const starters = ['Show me Saif’s projects', 'What’s his tech stack?', 'Tell me about his internship']
 
 export default function ChatWidget() {
   const [open, setOpen] = useState(false)
   const [waving, setWaving] = useState(false)
-  const [messages, setMessages] = useState([{ role: 'assistant', content: greeting }])
+  const [confirmClear, setConfirmClear] = useState(false)
   const [input, setInput] = useState('')
-  const [busy, setBusy] = useState(false)
   const [talking, setTalking] = useState(false)
   const [paused, setPaused] = useState(false)
   const reduced = useReducedMotion()
@@ -41,6 +39,19 @@ export default function ChatWidget() {
     follow = useRef(true),
     lastScroll = useRef(0)
   const pose = useRef({ waveUntil: 0, talkUntil: 0, walking: false, facing: 1 })
+  const resetComposer = useCallback(() => {
+    setConfirmClear(false)
+    setInput('')
+    follow.current = true
+    lastScroll.current = 0
+    clearTimeout(speechTimer.current)
+    pose.current.talkUntil = 0
+    setTalking(false)
+  }, [])
+  const { messages, busy, sendQuestion, remember, toggleRemember, warning, clear } = useSheikhuChat(
+    speak,
+    resetComposer,
+  )
   const questions = useMemo(() => {
     if (busy) return []
     return messages.length === 1 ? starters : suggestQuestions(messages)
@@ -74,6 +85,7 @@ export default function ChatWidget() {
       () => {
         setWaving(false)
         if (!open) {
+          follow.current = true
           setOpen(true)
           focusTimer.current = setTimeout(() => field.current?.focus({ preventScroll: true }), 380)
           if (messages.length === 1) speak(2400)
@@ -83,6 +95,7 @@ export default function ChatWidget() {
     )
   }
   function close() {
+    setConfirmClear(false)
     clearTimeout(waveTimer.current)
     clearTimeout(focusTimer.current)
     setWaving(false)
@@ -94,7 +107,9 @@ export default function ChatWidget() {
   useEffect(() => {
     if (!open && !waving) return
     const key = (e) => {
-      if (e.key === 'Escape' && !document.querySelector('dialog[open]')) close()
+      if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return
+      if (confirmClear) dismissClear()
+      else close()
     }
     const fit = () => {
       dragX.set(0)
@@ -106,7 +121,7 @@ export default function ChatWidget() {
       document.removeEventListener('keydown', key)
       window.removeEventListener('resize', fit)
     }
-  }, [open, waving])
+  }, [open, waving, confirmClear])
   useLayoutEffect(() => {
     const log = history.current
     if (!log || !follow.current) return
@@ -119,48 +134,20 @@ export default function ChatWidget() {
     if (!field.current) return
     field.current.style.height = 'auto'
     field.current.style.height = field.current.scrollHeight + 'px'
-  }, [input, open])
+  }, [input, open, confirmClear])
 
-  async function send(e) {
+  function send(e) {
     e.preventDefault()
     const question = input.trim()
-    if (!question || busy) return
+    if (!question || busy || confirmClear) return
     follow.current = true
     setInput('')
-    setBusy(true)
-    setMessages((prev) => [
-      ...prev,
-      { role: 'user', content: question },
-      { role: 'assistant', content: '' },
-    ])
-    try {
-      await sendChatMessage(question, (chunk) => {
-        if (!chunk) return
-        speak(Math.min(3600, Math.max(540, chunk.length * 48)))
-        setMessages((prev) => [
-          ...prev.slice(0, -1),
-          { role: 'assistant', content: prev.at(-1).content + chunk },
-        ])
-      })
-      setMessages((prev) =>
-        prev.at(-1).content.trim()
-          ? prev
-          : [
-              ...prev.slice(0, -1),
-              { role: 'error', content: 'I missed that one. Could you try again?' },
-            ],
-      )
-    } catch (err) {
-      const limited = err.message === 'CHAT_RATE_LIMITED'
-      const minutes = err.retryAfterSeconds ? Math.max(1, Math.ceil(err.retryAfterSeconds / 60)) : 0
-      const wait = minutes ? `about ${minutes} minute${minutes === 1 ? '' : 's'}` : 'a bit'
-      const content = limited
-        ? `You’ve asked a lot of questions in a short time. Please wait ${wait} and try again.`
-        : 'I can’t reach the chat service right now. Please try again in a moment.'
-      setMessages((prev) => [...prev.slice(0, -1), { role: 'error', content }])
-    } finally {
-      setBusy(false)
-    }
+    sendQuestion(question)
+  }
+
+  function dismissClear() {
+    setConfirmClear(false)
+    requestAnimationFrame(() => field.current?.focus({ preventScroll: true }))
   }
 
   return (
@@ -210,9 +197,22 @@ export default function ChatWidget() {
                   </strong>
                   <span>Replies in English</span>
                 </div>
-                <button onClick={close} aria-label="Close chat">
-                  <X size={20} />
-                </button>
+                <div className="chat-actions">
+                  {(messages.length > 1 || input || remember) && (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmClear(true)}
+                      title="Clear chat"
+                      aria-label="Clear chat"
+                      aria-expanded={confirmClear}
+                    >
+                      <Trash2 size={17} />
+                    </button>
+                  )}
+                  <button type="button" onClick={close} aria-label="Close chat">
+                    <X size={20} />
+                  </button>
+                </div>
               </div>
               <div
                 className="sheikhu-log"
@@ -248,7 +248,7 @@ export default function ChatWidget() {
                     )}
                   </div>
                 ))}
-                {questions.length > 0 && (
+                {!confirmClear && questions.length > 0 && (
                   <motion.div
                     key={messages.length}
                     className="suggestions"
@@ -275,30 +275,76 @@ export default function ChatWidget() {
                   </motion.div>
                 )}
               </div>
-              <form onSubmit={send}>
-                <div className="composer">
-                  <textarea
-                    ref={field}
-                    maxLength={500}
-                    rows="1"
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    placeholder="Ask about Saif…"
-                    aria-label="Message Sheikhu"
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) send(e)
-                    }}
-                  />
-                  <button disabled={!input.trim() || busy} aria-label="Send message">
-                    <ArrowUp size={20} />
-                  </button>
+              {confirmClear ? (
+                <div className="chat-clear" role="group" aria-labelledby="clear-question">
+                  <strong id="clear-question">Clear this chat?</strong>
+                  <p>
+                    This removes the conversation from this browser and turns off 24-hour history.
+                  </p>
+                  <div>
+                    <button type="button" autoFocus onClick={dismissClear}>
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        clear()
+                        dismissClear()
+                      }}
+                    >
+                      Clear and start over
+                    </button>
+                  </div>
                 </div>
-                {!reduced && (
-                  <button type="button" className="pause-sheikhu" onClick={() => setPaused(!paused)}>
-                    {paused ? 'Resume Sheikhu’s movement' : 'Pause Sheikhu’s movement'}
-                  </button>
-                )}
-              </form>
+              ) : (
+                <form onSubmit={send}>
+                  <div className="composer">
+                    <textarea
+                      ref={field}
+                      maxLength={500}
+                      rows="1"
+                      value={input}
+                      onChange={(e) => setInput(e.target.value)}
+                      placeholder="Ask about Saif…"
+                      aria-label="Message Sheikhu"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) send(e)
+                      }}
+                    />
+                    <button disabled={!input.trim() || busy} aria-label="Send message">
+                      <ArrowUp size={20} />
+                    </button>
+                  </div>
+                  <div className="chat-preferences">
+                    <label title="Save up to 20 messages on this browser for 24 hours after your last reply">
+                      <input
+                        type="checkbox"
+                        role="switch"
+                        checked={remember}
+                        disabled={busy}
+                        onChange={toggleRemember}
+                        aria-label="Remember chat for 24 hours on this browser"
+                      />
+                      Remember for 24h
+                    </label>
+                    {!reduced && (
+                      <button
+                        type="button"
+                        onClick={() => setPaused(!paused)}
+                        aria-label={paused ? 'Resume Sheikhu’s movement' : 'Pause Sheikhu’s movement'}
+                      >
+                        {paused ? <Play size={12} /> : <Pause size={12} />}
+                        {paused ? 'Resume motion' : 'Pause motion'}
+                      </button>
+                    )}
+                  </div>
+                  {warning && (
+                    <p className="chat-warning" role="status">
+                      {warning}
+                    </p>
+                  )}
+                </form>
+              )}
             </motion.aside>
           )}
         </AnimatePresence>

@@ -15,34 +15,31 @@ export function wakeChatBackend() {
   fetch(healthUrl).catch(() => {})
 }
 
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
-
-async function postQuestion(question) {
+async function postQuestion(question, history, signal) {
   return fetch(CHAT_API_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ question }),
+    body: JSON.stringify({ question, history }),
+    signal,
   })
 }
 
-export async function sendChatMessage(question, onChunk) {
+export async function sendChatMessage(question, history, signal, onChunk) {
   if (!CHAT_API_URL) {
     throw new Error('CHAT_API_NOT_CONFIGURED')
   }
 
   let response
   try {
-    response = await postQuestion(question)
-    // Server abhi jaag raha ho to Render 502/503/504 deta hai —
-    // thoda ruk kar ek baar khud dobara try karo.
-    if ([502, 503, 504].includes(response.status)) {
-      await wait(4000)
-      response = await postQuestion(question)
-    }
+    response = await postQuestion(question, history, signal)
   } catch {
-    // Network fail bhi aksar soye server ki nishani hai — ek retry.
-    await wait(4000)
-    response = await postQuestion(question)
+    signal.throwIfAborted()
+  }
+  // Retry a cold start once. A cleared conversation must never be resent.
+  if (!response || [502, 503, 504].includes(response.status)) {
+    await new Promise((resolve) => setTimeout(resolve, 4000))
+    signal.throwIfAborted()
+    response = await postQuestion(question, history, signal)
   }
 
   if (!response.ok) {
@@ -65,4 +62,5 @@ export async function sendChatMessage(question, onChunk) {
     if (done) break
     onChunk(decoder.decode(value, { stream: true }))
   }
+  onChunk(decoder.decode())
 }

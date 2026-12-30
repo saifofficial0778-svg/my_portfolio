@@ -131,10 +131,14 @@
   background-image: radial-gradient(#ffffff29 1px, transparent 1px);
   background-size: 13px 13px;
 }
-.sheikhu-banner > button {
+.chat-actions {
   position: absolute;
   right: 14px;
   top: 14px;
+  display: flex;
+  gap: 6px;
+}
+.chat-actions button {
   display: grid;
   place-items: center;
   width: 34px;
@@ -142,8 +146,11 @@
   background: #0002;
   border-radius: 50%;
 }
-.sheikhu-banner > button:hover {
+.chat-actions button:is(:hover, [aria-expanded='true']) {
   background: #0004;
+}
+.chat-actions button:focus-visible {
+  outline-color: white;
 }
 .chat-grip {
   width: 100%;
@@ -321,14 +328,86 @@
 .composer button:disabled {
   opacity: 0.5;
 }
-.pause-sheikhu {
-  display: block;
-  margin: 8px auto 0;
-  font-size: 11px;
+.chat-preferences {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin: 6px 4px -4px;
+  font-size: 12px;
+  font-weight: 550;
   color: var(--muted);
 }
-.pause-sheikhu:hover {
-  text-decoration: underline;
+.chat-preferences :is(label, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  min-height: 30px;
+}
+.chat-preferences :is(label, button):hover,
+.chat-preferences label:has(:checked) {
+  color: var(--ink);
+}
+.chat-preferences input {
+  appearance: none;
+  width: 28px;
+  height: 17px;
+  padding: 3px;
+  border-radius: 99px;
+  cursor: pointer;
+  background: color-mix(in srgb, var(--ink) 48%, var(--panel));
+}
+.chat-preferences input::before {
+  content: '';
+  display: block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: white;
+}
+.chat-preferences input:checked {
+  background: var(--brand);
+}
+.chat-preferences input:checked::before {
+  transform: translateX(11px);
+}
+.chat-preferences label:has(:disabled) {
+  opacity: 0.65;
+}
+.chat-clear {
+  padding: 15px 19px;
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+  overflow-y: auto;
+  flex: 0 0 auto;
+  max-height: 100%;
+}
+.chat-clear p,
+.chat-warning {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.chat-clear > div {
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.chat-clear button {
+  padding: 9px 14px;
+  border-radius: 24px;
+  font-weight: 650;
+  font-size: 13px;
+}
+.chat-clear button:first-child:hover {
+  background: var(--panel);
+}
+.chat-clear button:last-child {
+  background: var(--brand);
+  color: white;
 }
 .dots {
   display: flex;
@@ -460,6 +539,15 @@ body:has(dialog[open]) .sheikhu-dock {
   }
 }
 @media (max-width: 360px) {
+  .chat-actions {
+    right: 8px;
+    top: 8px;
+    gap: 3px;
+  }
+  .chat-preferences {
+    font-size: 11px;
+    margin-inline: 0;
+  }
   .chat-grip {
     padding: 35px 0 0 96px;
   }
