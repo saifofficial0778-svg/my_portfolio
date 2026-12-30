@@ -6,7 +6,7 @@ import {
   useMotionValue,
   useReducedMotion,
 } from 'framer-motion'
-import { ArrowUp, ArrowUpRight, GripHorizontal, Pause, Play, Trash2, X } from 'lucide-react'
+import { ArrowUp, ArrowUpRight, GripHorizontal, Trash2, X } from 'lucide-react'
 import { wakeChatBackend } from '../lib/chatApi'
 import useSheikhuChat from '../lib/useSheikhuChat'
 import { suggestQuestions } from '../lib/chatSuggestions'
@@ -22,9 +22,7 @@ export default function ChatWidget() {
   const [confirmClear, setConfirmClear] = useState(false)
   const [input, setInput] = useState('')
   const [talking, setTalking] = useState(false)
-  const [paused, setPaused] = useState(false)
-  const reduced = useReducedMotion()
-  const quiet = reduced || paused
+  const quiet = useReducedMotion()
   const drag = useDragControls()
   const dragX = useMotionValue(0),
     dragY = useMotionValue(0)
@@ -327,16 +325,6 @@ export default function ChatWidget() {
                       />
                       Remember for 24h
                     </label>
-                    {!reduced && (
-                      <button
-                        type="button"
-                        onClick={() => setPaused(!paused)}
-                        aria-label={paused ? 'Resume Sheikhu’s movement' : 'Pause Sheikhu’s movement'}
-                      >
-                        {paused ? <Play size={12} /> : <Pause size={12} />}
-                        {paused ? 'Resume motion' : 'Pause motion'}
-                      </button>
-                    )}
                   </div>
                   {warning && (
                     <p className="chat-warning" role="status">
