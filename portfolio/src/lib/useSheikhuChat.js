@@ -18,14 +18,6 @@ const greeting = {
   content: 'Hello! I’m Sheikhu, Saif’s AI assistant. What would you like to know about his work?',
 }
 
-function requestError(err) {
-  if (err.message !== 'CHAT_RATE_LIMITED')
-    return 'I can’t reach the chat service right now. Please try again in a moment.'
-  const minutes = err.retryAfterSeconds ? Math.max(1, Math.ceil(err.retryAfterSeconds / 60)) : 0
-  const wait = minutes ? 'about ' + minutes + (minutes === 1 ? ' minute' : ' minutes') : 'a bit'
-  return 'You’ve asked a lot of questions in a short time. Please wait ' + wait + ' and try again.'
-}
-
 export default function useSheikhuChat(speak, resetComposer) {
   const [chat, setChat] = useState(() => loadChat())
   // Keep the partial reply and transient service errors out of storage and context.
@@ -40,7 +32,11 @@ export default function useSheikhuChat(speak, resetComposer) {
     if (pending) {
       items.push(
         { role: 'user', content: pending.question },
-        { role: pending.error ? 'error' : 'assistant', content: pending.answer },
+        {
+          role: pending.error ? 'error' : 'assistant',
+          content: pending.answer,
+          retryAt: pending.retryAt,
+        },
       )
     }
     return items
@@ -109,7 +105,17 @@ export default function useSheikhuChat(speak, resetComposer) {
       setChat(saveChat(addTurn(base, question, answer)))
       setPending(null)
     } catch (err) {
-      if (!signal.aborted) setPending({ question, answer: requestError(err), error: true })
+      if (signal.aborted) return
+      const limited = err.message === 'CHAT_RATE_LIMITED'
+      const seconds = err.retryAfterSeconds > 0 ? err.retryAfterSeconds : 86400
+      setPending({
+        question,
+        answer: limited
+          ? 'Error 429'
+          : 'I can’t reach the chat service right now. Please try again in a moment.',
+        error: true,
+        retryAt: limited ? Date.now() + seconds * 1000 : null,
+      })
     } finally {
       if (request.current === controller) request.current = null
     }

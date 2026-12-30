@@ -597,3 +597,24 @@ body:has(dialog[open]) .sheikhu-dock {
     font-size: 13px;
   }
 }
+.chat-limit p {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.chat-limit > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  padding: 6px 10px;
+  margin-top: 10px;
+  border-radius: 10px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, var(--panel));
+  font-size: 13px;
+  font-weight: 650;
+}
+.chat-limit [role='timer'] {
+  font: 500 14px/1.4 Plex, monospace;
+}

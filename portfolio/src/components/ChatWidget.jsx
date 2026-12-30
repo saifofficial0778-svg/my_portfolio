@@ -11,6 +11,7 @@ import { wakeChatBackend } from '../lib/chatApi'
 import useSheikhuChat from '../lib/useSheikhuChat'
 import { suggestQuestions } from '../lib/chatSuggestions'
 import ChatReply from './ChatReply'
+import ChatLimit from './ChatLimit'
 import Teddy from './Teddy'
 import Mark from './Mark'
 
@@ -226,14 +227,16 @@ export default function ChatWidget() {
                   lastScroll.current = el.scrollTop
                 }}
               >
-                {messages.map(({ content, role }, i) => (
+                {messages.map(({ content, role, retryAt }, i) => (
                   <div
                     className={'bubble ' + role}
                     key={i}
                     ref={i === messages.length - 1 ? latest : null}
                     lang={role === 'user' ? undefined : 'en'}
                   >
-                    {role !== 'assistant' ? (
+                    {retryAt ? (
+                      <ChatLimit retryAt={retryAt} />
+                    ) : role !== 'assistant' ? (
                       content
                     ) : content.trim() ? (
                       <ChatReply text={content} />
