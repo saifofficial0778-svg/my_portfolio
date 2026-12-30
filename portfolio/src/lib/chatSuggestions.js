@@ -1,5 +1,6 @@
 // Follow-ups are complete questions because /chat receives only the latest turn.
-// Each row names the detail to skip if it was already discussed, then its translations.
+// Only the English question is shown. Hindi and Hinglish aliases prevent
+// suggesting a question the visitor already asked in another language.
 const projectTopics = [
   [
     /rate[ -]?limit|redis lua|रेट लिमिट/i,
@@ -315,14 +316,6 @@ const general = [
   ],
 ]
 
-const language = (text) =>
-  /[\u0900-\u097f]/.test(text)
-    ? 2
-    : /\b(kaise|kya|kaun|kaunsa|kitn\w+|kyun|hai|hain|batao|mein|kahan|kis|usne|bhai|banaya|kiya|ka|ke|ki)\b/i.test(
-          text,
-        )
-      ? 3
-      : 1
 const normalize = (text) => text.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, '')
 
 export function suggestQuestions(messages) {
@@ -336,7 +329,6 @@ export function suggestQuestions(messages) {
   const questions = messages.filter((m) => m.role === 'user').map((m) => m.content)
   const last = questions.at(-1)
   if (!last) return []
-  const locale = language(last)
   const asked = new Set(questions.map(normalize))
   const relevant = topics.filter(([match]) => match.test(last))
   const related = topics.filter(([match]) => !match.test(last) && match.test(reply.content))
@@ -362,5 +354,5 @@ export function suggestQuestions(messages) {
     ...general,
     ...interleave(topics),
   ]
-  return [...new Set(options.filter(unused).map((item) => item[locale]))].slice(0, 3)
+  return [...new Set(options.filter(unused).map(([, english]) => english))].slice(0, 3)
 }

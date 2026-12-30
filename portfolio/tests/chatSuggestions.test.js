@@ -36,8 +36,10 @@ test('avoids the selected question, including when the visitor changes language'
     ...turn(picked, '25 tests.'),
     ...turn('रेट लिमिटर बताओ', 'Redis'),
   ])
-  assert.ok(!hindi.some((q) => q.includes('टेस्ट')))
-  assert.ok(hindi.every((q) => /[\u0900-\u097f]/.test(q)))
+  assert.ok(!hindi.includes(picked))
+  assert.equal(hindi.length, 3)
+  assert.ok(hindi.every((q) => !/[\u0900-\u097f]/.test(q)))
+  assert.ok(hindi.some((q) => q.includes('race conditions')))
 })
 
 test('covers skills, internship, open source, and Hinglish questions', () => {
@@ -45,9 +47,21 @@ test('covers skills, internship, open source, and Hinglish questions', () => {
     ['What’s his tech stack?', 'Node.js and Redis.', /LangGraph/],
     ['Tell me about his internship', 'At SRMS Connect.', /SRMS Connect/],
     ['What about open source?', 'Five merged PRs.', /api-shadow/],
-    ['Saqafi mein kya banaya?', 'Android library.', /kaise/],
+    ['Saqafi mein kya banaya?', 'Android library.', /How does Saqafi protect books/],
   ])
     assert.ok(suggestQuestions(turn(q, a)).some((text) => pattern.test(text)))
+})
+
+test('Hindi and Hinglish input get the same English suggestions as English input', () => {
+  const result = (q) => suggestQuestions(turn(q, 'Saif worked on SRMS Connect.'))
+  const english = result('Tell me about his internship')
+  assert.deepEqual(result('इंटर्नशिप बताओ'), english)
+  assert.deepEqual(result('Internship mein kya banaya?'), english)
+  const history = [
+    ...turn('SRMS Connect का लॉगिन कैसे बनाया?', 'He used JWT.'),
+    ...turn('Internship ke baare mein batao', 'Saif worked on SRMS Connect.'),
+  ]
+  assert.ok(!suggestQuestions(history).some((q) => q.includes('login')))
 })
 
 test('handles unknown topics, interrupted streams and unavailable chat', () => {

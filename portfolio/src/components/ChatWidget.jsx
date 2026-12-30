@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   AnimatePresence,
   motion,
@@ -9,6 +9,7 @@ import {
 import { ArrowUp, ArrowUpRight, GripHorizontal, X } from 'lucide-react'
 import { sendChatMessage, wakeChatBackend } from '../lib/chatApi'
 import { suggestQuestions } from '../lib/chatSuggestions'
+import ChatReply from './ChatReply'
 import Teddy from './Teddy'
 import Mark from './Mark'
 
@@ -31,12 +32,14 @@ export default function ChatWidget() {
     dragY = useMotionValue(0)
   const field = useRef(null),
     history = useRef(null),
+    latest = useRef(null),
     bounds = useRef(null),
     trigger = useRef(null)
   const focusTimer = useRef(),
     waveTimer = useRef(),
     speechTimer = useRef(),
-    follow = useRef(true)
+    follow = useRef(true),
+    lastScroll = useRef(0)
   const pose = useRef({ waveUntil: 0, talkUntil: 0, walking: false, facing: 1 })
   const questions = useMemo(() => {
     if (busy) return []
@@ -104,9 +107,13 @@ export default function ChatWidget() {
       window.removeEventListener('resize', fit)
     }
   }, [open, waving])
-  useEffect(() => {
+  useLayoutEffect(() => {
     const log = history.current
-    if (log && follow.current) log.scrollTop = log.scrollHeight
+    if (!log || !follow.current) return
+    // For long replies keep the first line in view instead of jumping to the suggestions.
+    const answer = latest.current
+    log.scrollTop = answer ? Math.max(0, answer.offsetTop - 16) : log.scrollHeight
+    lastScroll.current = log.scrollTop
   }, [messages, open, busy])
   useEffect(() => {
     if (!field.current) return
@@ -136,7 +143,7 @@ export default function ChatWidget() {
         ])
       })
       setMessages((prev) =>
-        prev.at(-1).content
+        prev.at(-1).content.trim()
           ? prev
           : [
               ...prev.slice(0, -1),
@@ -201,7 +208,7 @@ export default function ChatWidget() {
                     Sheikhu
                     <Mark />
                   </strong>
-                  <span>Saif’s AI assistant</span>
+                  <span>Replies in English</span>
                 </div>
                 <button onClick={close} aria-label="Close chat">
                   <X size={20} />
@@ -212,14 +219,27 @@ export default function ChatWidget() {
                 ref={history}
                 role="log"
                 aria-live="polite"
+                aria-busy={busy}
                 onScroll={(e) => {
                   const el = e.currentTarget
-                  follow.current = el.scrollHeight - el.scrollTop - el.clientHeight < 64
+                  if (el.scrollTop < lastScroll.current - 1) follow.current = false
+                  else if (el.scrollHeight - el.scrollTop - el.clientHeight < 32)
+                    follow.current = true
+                  lastScroll.current = el.scrollTop
                 }}
               >
                 {messages.map(({ content, role }, i) => (
-                  <div className={'bubble ' + role} key={i}>
-                    {content || (
+                  <div
+                    className={'bubble ' + role}
+                    key={i}
+                    ref={i === messages.length - 1 ? latest : null}
+                    lang={role === 'user' ? undefined : 'en'}
+                  >
+                    {role !== 'assistant' ? (
+                      content
+                    ) : content.trim() ? (
+                      <ChatReply text={content} />
+                    ) : (
                       <span className="dots" aria-label="Sheikhu is thinking">
                         <i />
                         <i />
@@ -232,6 +252,7 @@ export default function ChatWidget() {
                   <motion.div
                     key={messages.length}
                     className="suggestions"
+                    lang="en"
                     role="group"
                     aria-label={messages.length === 1 ? 'Conversation starters' : 'Related questions'}
                     initial={quiet ? false : { opacity: 0, y: 7 }}

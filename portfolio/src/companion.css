@@ -179,33 +179,83 @@
   font-weight: 550;
 }
 .sheikhu-log {
-  padding: 21px 17px;
+  position: relative;
+  padding: 20px;
   flex: 1;
   overflow: auto;
+  overflow-anchor: none;
   overscroll-behavior: contain;
   scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
 }
 .bubble {
-  width: fit-content;
-  max-width: 90%;
-  margin: 0 0 13px;
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
-  padding: 13px 16px;
-  border-radius: 20px 20px 20px 5px;
-  background: color-mix(in srgb, var(--ink) 6%, var(--panel));
   font-size: 15px;
-  line-height: 1.54;
+  line-height: 1.6;
+  letter-spacing: -0.008em;
   animation: copy-in 0.3s ease-out;
 }
+.bubble + .bubble {
+  margin-top: 18px;
+}
 .bubble.user {
+  width: fit-content;
+  max-width: 90%;
+  white-space: pre-wrap;
   margin-left: auto;
-  background: var(--brand);
-  color: white;
-  border-radius: 20px 20px 5px 20px;
+  padding: 10px 15px;
+  background: color-mix(in srgb, var(--accent) 11%, var(--panel));
+  border-radius: 19px 19px 5px 19px;
+  line-height: 1.48;
+}
+.bubble.assistant {
+  font-weight: 450;
+}
+.bubble.assistant > * + * {
+  margin-top: 10px;
+}
+.bubble.assistant :is(strong, .reply-heading) {
+  font-weight: 750;
+  letter-spacing: -0.015em;
+}
+.bubble.assistant .reply-heading {
+  font-size: 16px;
+}
+.bubble.assistant :is(ul, ol) {
+  padding-left: 1.35em;
+  list-style-type: disc;
+}
+.bubble.assistant ol {
+  list-style-type: decimal;
+}
+.bubble.assistant li {
+  padding-left: 3px;
+}
+.bubble.assistant li + li {
+  margin-top: 6px;
+}
+.bubble.assistant li::marker {
+  color: var(--accent);
+  font-weight: 700;
+}
+.bubble.assistant a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  font-weight: 600;
+}
+.bubble.assistant code {
+  font:
+    500 0.87em/1.5 Plex,
+    monospace;
+  padding: 0.07em 0.28em;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--ink) 7%, var(--panel));
 }
 .bubble.error {
-  border: 1px solid #c86952;
+  border-left: 3px solid var(--accent);
+  padding-left: 12px;
 }
 .suggestions {
   display: grid;
@@ -447,10 +497,13 @@ body:has(dialog[open]) .sheikhu-dock {
   background: color-mix(in srgb, var(--accent) 6%, transparent);
 }
 .sheikhu-log .bubble + .suggestions {
-  margin-top: 12px;
-  gap: 6px;
+  margin-top: 18px;
+  gap: 7px;
 }
 @media (max-width: 440px) {
+  .sheikhu-log {
+    padding: 16px;
+  }
   .suggestions button {
     padding: 8px 11px;
     font-size: 13px;
