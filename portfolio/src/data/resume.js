@@ -80,8 +80,18 @@ export const projects = [
       'A LangGraph agent investigates every alert using 4 read-only tools and returns a verdict (true positive, false positive, or uncertain) with a confidence score and the exact evidence log lines behind it.',
       'The agent runs on a local Qwen 2.5 7B model, so no log data ever leaves the machine — important when the logs belong to a client office.',
       'Analysts review each case in a React console and can accept or override the agent, with every decision recorded in an audit history. Backed by 120 automated tests and packaged with Docker Compose for one-command install.',
-      'On a fixture of 20,000 synthetic Windows/Linux events, the rules detected all 3 labelled planted incidents with zero false alerts. The agent judged the brute-force case a true positive at 90% confidence in 71s, and marked the admin-addition (70%, 64s) and encoded PowerShell (70%, 52s) cases uncertain — honest fixture results, not real-world accuracy claims.',
+      'Validated on a fixture of 20,000 synthetic Windows/Linux events — measured detection and AI verdict results are in the table below.',
     ],
+    accuracy: {
+      caption:
+        'Measured on a fixture of 20,000 synthetic events: 3/3 labelled incidents detected, zero false alerts, backed by 120 automated tests. Fixture results, not real-world accuracy claims.',
+      columns: ['Scenario', 'Detection', 'AI suggestion', 'Confidence', 'Seconds'],
+      rows: [
+        ['SSH brute force', 'Matched', 'True positive', '90%', '71.5'],
+        ['Administrators group addition', 'Matched', 'Uncertain', '70%', '63.9'],
+        ['Encoded PowerShell', 'Matched', 'Uncertain', '70%', '52.4'],
+      ],
+    },
     githubUrl: 'https://github.com/saifofficial0778-svg/soc-triage-console',
     liveUrl: null,
   },
