@@ -74,14 +74,24 @@ export const projects = [
     context: 'Flagship Project',
     tagline:
       'An installable security console for small offices — it reads Windows and Linux logs, catches attack patterns with detection rules, and a local AI agent investigates each alert with evidence before an analyst decides.',
-    stack: ['Node.js', 'Express.js', 'LangGraph', 'SQLite', 'React.js', 'Ollama (Qwen 2.5 7B)'],
+    stack: ['Node.js', 'Express.js', 'LangGraph', 'SQLite', 'React.js', 'Ollama (Qwen 2.5 7B)', 'Docker Compose'],
     points: [
       'Ingests and parses Windows and Linux logs into SQLite, then runs three Sigma-style detection rules — brute-force login (5 failures in a 5-minute sliding window), admin-group addition, and encoded/suspicious PowerShell commands.',
-      'A LangGraph agent investigates every alert using read-only tools and returns a verdict (true positive, false positive, or uncertain) with a confidence score and the exact evidence log lines behind it.',
+      'A LangGraph agent investigates every alert using 4 read-only tools and returns a verdict (true positive, false positive, or uncertain) with a confidence score and the exact evidence log lines behind it.',
       'The agent runs on a local Qwen 2.5 7B model, so no log data ever leaves the machine — important when the logs belong to a client office.',
-      'Analysts review each case in a React console and can accept or override the agent, with every decision recorded in an audit history.',
-      'Validated on 20,000 synthetic events with 3 labelled planted incidents, backed by 94 automated tests.',
+      'Analysts review each case in a React console and can accept or override the agent, with every decision recorded in an audit history. Backed by 120 automated tests and packaged with Docker Compose for one-command install.',
+      'Validated on a fixture of 20,000 synthetic Windows/Linux events — measured detection and AI verdict results are in the table below.',
     ],
+    accuracy: {
+      caption:
+        'Measured on a fixture of 20,000 synthetic events: 3/3 labelled incidents detected, zero false alerts, backed by 120 automated tests. Fixture results, not real-world accuracy claims.',
+      columns: ['Scenario', 'Detection', 'AI suggestion', 'Confidence', 'Seconds'],
+      rows: [
+        ['SSH brute force', 'Matched', 'True positive', '90%', '71.5'],
+        ['Administrators group addition', 'Matched', 'Uncertain', '70%', '63.9'],
+        ['Encoded PowerShell', 'Matched', 'Uncertain', '70%', '52.4'],
+      ],
+    },
     githubUrl: 'https://github.com/saifofficial0778-svg/soc-triage-console',
     liveUrl: null,
   },

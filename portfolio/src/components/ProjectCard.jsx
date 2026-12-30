@@ -67,6 +67,35 @@ export default function ProjectCard({ selected, choose, close }) {
                   <li key={t}>{t}</li>
                 ))}
               </ul>
+              {project.accuracy && (
+                <figure className="accuracy">
+                  <div className="accuracy-scroll">
+                    <table>
+                      <thead>
+                        <tr>
+                          {project.accuracy.columns.map((c) => (
+                            <th key={c} scope="col">{c}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {project.accuracy.rows.map((row) => (
+                          <tr key={row[0]}>
+                            {row.map((cell, i) =>
+                              i === 0 ? (
+                                <th key={cell} scope="row">{cell}</th>
+                              ) : (
+                                <td key={cell + i}>{cell}</td>
+                              ),
+                            )}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <figcaption>{project.accuracy.caption}</figcaption>
+                </figure>
+              )}
               <div className="project-actions">
                 {project.githubUrl && (
                   <a
