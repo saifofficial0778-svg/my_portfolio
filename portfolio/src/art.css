@@ -259,3 +259,28 @@
   height: 2.4cqw;
   background: repeating-linear-gradient(120deg, currentColor 0 1cqw, transparent 1cqw 2cqw);
 }
+
+.detail-plate .micro-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 3.6cqw;
+  text-transform: none;
+  letter-spacing: 0;
+  margin: 1cqw 0;
+}
+.micro-table td {
+  padding: 1.6cqw 1cqw;
+  border-bottom: 0.3cqw solid color-mix(in srgb, currentColor 35%, transparent);
+  white-space: nowrap;
+}
+.micro-table td:first-child {
+  font-weight: 650;
+  white-space: normal;
+}
+.micro-table td:last-child {
+  font-family: Plex, monospace;
+  text-align: right;
+}
+.micro-table tr:last-child td {
+  border-bottom: 0;
+}
