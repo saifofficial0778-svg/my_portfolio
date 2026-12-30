@@ -7,7 +7,7 @@ const covers = [
     'Security operations',
     Radar,
     '20,000 events',
-    '94 tests',
+    '120 tests',
     '#15181b',
     '#c4fd6e',
     '#252a2c',
@@ -212,6 +212,19 @@ export default function ProjectArt({ index, side = 0, project }) {
           </div>
           <div className="detail-plate inverse">
             <div>Built with</div>
+            {project.accuracy && (
+              <table className="micro-table">
+                <tbody>
+                  {project.accuracy.rows.map((row) => (
+                    <tr key={row[0]}>
+                      <td>{row[0].replace('Administrators group addition', 'Admin group add')}</td>
+                      <td>{row[2]}</td>
+                      <td>{row[3]}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
             <div className="micro-stack">
               {project.stack.slice(0, 4).map((t) => (
                 <span key={t}>{t}</span>
