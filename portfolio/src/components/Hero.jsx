@@ -70,10 +70,9 @@ function Portrait() {
               src={portrait}
               width="1353"
               height="1162"
-              alt="Mohd Saif in a charcoal hoodie with orange headphones working at his laptop"
+              alt="Mohd Saif in a charcoal hoodie and orange headphones using a silver MacBook"
               fetchpriority="high"
             />
-            <Mark className="laptop-logo" />
           </span>
           <span className="portrait-photo">
             <img src={photo} width="1254" height="1254" alt="" />
